@@ -187,6 +187,7 @@
   // ---------- icons ----------
 
   var I = {
+    bulb: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
     share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
     close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     heartO: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>',
@@ -280,7 +281,7 @@
   }
 
   function nav() {
-    var items = [['home', 'Главная', I.home], ['genres', 'Жанры', I.grid], ['diary', 'Дневник', I.diary], ['music', 'Музыка', I.note], ['savers', 'Заставки', I.saver], ['downloads', 'Загрузки', I.down]];
+    var items = [['home', 'Главная', I.home], ['genres', 'Жанры', I.grid], ['diary', 'Дневник', I.diary], ['music', 'Музыка', I.note], ['savers', 'Заставки', I.saver], ['downloads', 'Загрузки', I.down], ['light', 'Свет', I.bulb]];
     var h = '<nav class="nav glass"><div class="logo">L·C</div>';
     for (var i = 0; i < items.length; i++) {
       var on = view.name === items[i][0] || (view.name === 'film' && false);
@@ -1170,6 +1171,88 @@
     if (group === 'm' && A.openVpn) A.openVpn(tvUrl(c));
     else if (c.rt && A.playLive) A.playLive(c.rt, c.name, tvUrl(c));
     else if (A.openUrl) A.openUrl(tvUrl(c));
+  }
+
+  // ---------- «Свет»: the LED strip on the wall (Zengge controller over Bluetooth) ----------
+  var LT_COLORS = [['Красный', '#ff2a2a'], ['Оранжевый', '#ff7a1a'], ['Тёплый', '#ffb37a'], ['Жёлтый', '#ffc23d'], ['Зелёный', '#3dff7a'],
+    ['Бирюза', '#1fe0ff'], ['Синий', '#2a5bff'], ['Фиолет', '#9b3dff'], ['Розовый', '#ff3dc8'], ['Белый', '#ffffff']];
+  var LT_XMAS = [['Классика', '#ff0000', '#00a028'], ['Леденец', '#ff0014', '#ffe6d2'], ['Золото', '#ff9614', '#ffdc96'],
+    ['Снег', '#dcf0ff', '#0046ff'], ['Ёлка', '#00aa28', '#ffaa00'], ['Камин', '#ff5a00', '#c80a00']];
+  var LT_FILM = [['ambient', 'Цвет кадра'], ['dim', 'Приглушить'], ['off', 'Не трогать']];
+  function ltState() {
+    var d = { status: 'idle', on: true, mode: 'color', bright: 80, rgb: [255, 61, 127], xmas: 0, anim: 2, speed: 40, fx: 1, film: 'ambient', log: [] };
+    try { var o = JSON.parse(A.ledState ? A.ledState() : '{}'); for (var k in o) d[k] = o[k]; } catch (e) {}
+    return d;
+  }
+  function hex2rgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function ltSend(o) { if (A.led) A.led(JSON.stringify(o)); }
+  function lightPage() {
+    var L = ltState(), web = document.documentElement.classList.contains('web');
+    var cur = 'rgb(' + L.rgb.join(',') + ')';
+    if (L.mode === 'xmas') cur = LT_XMAS[L.xmas] ? LT_XMAS[L.xmas][1] : cur;
+    var st = web ? 'Команды идут на проектор, лента меняется за 5–10 секунд' : ({
+      ready: 'Лента подключена', scanning: 'Ищу ленту рядом…', connecting: 'Подключаюсь…',
+      notfound: 'Не нашла ленту. Закрой Zengge на телефоне и нажми «Подключить»',
+      nobt: 'Включаю Bluetooth на проекторе…', noperm: 'Разреши проектору Bluetooth и нажми «Подключить» ещё раз',
+      idle: 'Лента отдыхает, подключусь сама, как только что-то нажмёшь'
+    })[L.status] || L.status;
+    var h = '<div class="ctop">' + backBtn('lt-back') + statusLine() + '</div>' +
+      '<section class="lthead glass" style="--lt:' + cur + '"><span class="ltorb' + (L.on ? '' : ' off') + '"></span>' +
+      '<div class="lttx"><h1>Свет</h1><p class="ltst">' + esc(st) + '</p></div>' +
+      '<div class="btns"><button class="btn pri" data-f data-key="lt-pow" data-act="led:' + (L.on ? 'off' : 'on') + '">' + (L.on ? 'Выключить' : 'Включить') + '</button>' +
+      (web || L.status === 'ready' ? '' : '<button class="btn" data-f data-key="lt-con" data-act="led:connect">Подключить</button>') +
+      (!web && L.status === 'notfound' ? '<button class="btn" data-f data-key="lt-loc" data-act="led:location">Местоположение</button>' : '') + '</div></section>';
+
+    h += '<section class="ltsec"><h2 class="h2">Яркость</h2><div class="ltline">' +
+      '<button class="chip" data-f data-key="lt-b-" data-act="led:bd:-10">−</button><span class="ltval">' + L.bright + '%</span>' +
+      '<button class="chip" data-f data-key="lt-b+" data-act="led:bd:10">+</button>';
+    [10, 30, 60, 100].forEach(function (v) { h += '<button class="chip' + (L.bright === v ? ' on' : '') + '" data-f data-key="lt-bv' + v + '" data-act="led:bv:' + v + '">' + v + '%</button>'; });
+    h += '</div></section>';
+
+    h += '<section class="ltsec"><h2 class="h2">Цвет</h2><div class="ltcolors">';
+    LT_COLORS.forEach(function (c, i) {
+      var on = L.mode === 'color' && hex2rgb(c[1]).join(',') === L.rgb.join(',');
+      h += '<button class="ltc' + (on ? ' on' : '') + '" data-f data-key="lt-c' + i + '" data-act="led:color:' + c[1].slice(1) + '" aria-label="' + esc(c[0]) + '"><i style="background:' + c[1] + '"></i><span>' + esc(c[0]) + '</span></button>';
+    });
+    h += '</div></section>';
+
+    h += '<section class="ltsec"><h2 class="h2">Рождество</h2><div class="ltxmas">';
+    LT_XMAS.forEach(function (x, i) {
+      h += '<button class="ltx' + (L.mode === 'xmas' && L.xmas === i ? ' on' : '') + '" data-f data-key="lt-x' + i + '" data-act="led:xmas:' + i + '">' +
+        '<i style="background:repeating-linear-gradient(90deg,' + x[1] + ' 0 16px,' + x[2] + ' 16px 32px)"></i><span>' + esc(x[0]) + '</span></button>';
+    });
+    h += '</div><div class="ltline"><span class="ltlab">Узор</span>';
+    for (var a = 1; a <= 10; a++) h += '<button class="chip' + (L.mode === 'xmas' && L.anim === a ? ' on' : '') + '" data-f data-key="lt-a' + a + '" data-act="led:anim:' + a + '">' + a + '</button>';
+    h += '</div><div class="ltline"><span class="ltlab">Скорость</span><button class="chip" data-f data-key="lt-s-" data-act="led:sd:-15">Медленнее</button><span class="ltval">' + L.speed + '</span><button class="chip" data-f data-key="lt-s+" data-act="led:sd:15">Быстрее</button></div></section>';
+
+    h += '<section class="ltsec"><h2 class="h2">Эффекты ленты</h2><div class="ltline">' +
+      '<button class="chip" data-f data-key="lt-f-" data-act="led:fxd:-1">←</button><span class="ltval">№ ' + L.fx + '</span>' +
+      '<button class="chip" data-f data-key="lt-f+" data-act="led:fxd:1">→</button>' +
+      (L.mode === 'fx' ? '' : '<button class="chip" data-f data-key="lt-fon" data-act="led:fxd:0">Включить эффект</button>') +
+      '<span class="ltlab">около 100 встроенных, листай</span></div></section>';
+
+    h += '<section class="ltsec"><h2 class="h2">Во время фильма</h2><div class="ltline">';
+    LT_FILM.forEach(function (f) { h += '<button class="chip' + (L.film === f[0] ? ' on' : '') + '" data-f data-key="lt-m' + f[0] + '" data-act="led:film:' + f[0] + '">' + f[1] + '</button>'; });
+    h += '</div><p class="ltnote">«Цвет кадра»: лента светится цветом того, что на экране. После фильма возвращается твой свет.</p></section>';
+
+    if (!web && L.log && L.log.length) h += '<details class="ltlog"><summary>Тех. инфо</summary><pre>' + esc(L.log.join('\n')) + (L.product >= 0 ? '\nмодель 0x' + L.product.toString(16) : '') + '</pre></details>';
+    return h;
+  }
+  function ledAct(arg) {
+    var p = arg.split(':'), c = p[0], v = p[1];
+    if (c === 'on' || c === 'off') ltSend({ a: 'power', on: c === 'on' });
+    else if (c === 'connect') ltSend({ a: 'connect' });
+    else if (c === 'location') { if (A.ledLocation) A.ledLocation(); return; }
+    else if (c === 'bd') ltSend({ a: 'bright', d: +v });
+    else if (c === 'bv') ltSend({ a: 'bright', v: +v });
+    else if (c === 'color') ltSend({ a: 'color', rgb: hex2rgb('#' + v) });
+    else if (c === 'xmas') ltSend({ a: 'xmas', i: +v });
+    else if (c === 'anim') ltSend({ a: 'anim', v: +v });
+    else if (c === 'sd') ltSend({ a: 'speed', d: +v });
+    else if (c === 'fxd') ltSend({ a: 'fx', d: +v });
+    else if (c === 'film') ltSend({ a: 'film', mode: v });
+    // the Android side answers through app.led(); the phone keeps its own copy, so draw now
+    setTimeout(function () { if (view.name === 'light') render(null, true); }, 120);
   }
 
   function tvPage() {
@@ -2235,6 +2318,7 @@
     if (view.name === 'book') return bookPlayer();
     if (view.name === 'author') return authorPage();
     if (view.name === 'tv') return tvPage();
+    if (view.name === 'light') return lightPage();
     if (view.name === 'coll') return collection();
     return home();
   }
@@ -2466,6 +2550,7 @@
       case 'origin':
         if (view.name !== 'genres') { go({ name: 'genres', genre: 'Сериалы', origin: arg }, 'o-' + arg); return; }
         view = { name: 'genres', genre: view.genre, filter: view.filter, origin: arg }; render('o-' + arg, true); return;
+      case 'led': ledAct(arg); return;
       case 'back': app.back(); return;
       case 'sync': A.sync(); S.syncing = true; render(null, true); return;
       case 'play': heroPicked(parts[1]); A.play(parts[1], parts.slice(2).join(':')); return;
@@ -2641,6 +2726,7 @@
 
   var app = {
     refresh: function () { refresh(false); },
+    led: function () { if (view.name === 'light') render(null, true); },
     // from the L-HOME screen: "tv", "books", "savers", "home" or "film:<id>"
     open: function (where) {
       stack = []; full = -1; rateFor = '';

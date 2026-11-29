@@ -1893,3 +1893,33 @@ html:not(.web) .film.haslogo .fpost { display: block; }
 html.web .muoff:focus { box-shadow: none; }
 .moffi { font-style: normal; margin-left: 8px; color: #8EF0C0; }
 .moffi svg { width: 11px; height: 11px; vertical-align: -1px; }
+
+/* ---------- «Свет»: the LED strip ---------- */
+.lthead { display: flex; align-items: center; gap: 28px; padding: 26px 30px; margin: 8px 0 22px; border-radius: 28px; }
+.ltorb { flex: none; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.6), transparent 38%), var(--lt, #ff3d7f);
+  box-shadow: 0 0 50px var(--lt, #ff3d7f), 0 0 110px var(--lt, #ff3d7f), inset 0 -10px 24px rgba(0,0,0,0.35); transition: filter .4s, box-shadow .4s; }
+.ltorb.off { filter: grayscale(1) brightness(0.3); box-shadow: none; }
+.lttx { flex: 1; min-width: 0; }
+.lttx h1 { margin: 0 0 6px; font-family: Unbounded, sans-serif; font-size: 40px; }
+.ltst { margin: 0; color: var(--soft); font-size: 17px; }
+.ltsec { margin: 0 0 26px; }
+.ltline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.ltval { min-width: 70px; text-align: center; font: 700 22px Unbounded, sans-serif; }
+.ltlab { color: var(--muted); font-size: 15px; margin-right: 4px; }
+.ltcolors { display: flex; flex-wrap: wrap; gap: 14px; }
+.ltc { width: 104px; padding: 12px 6px 10px; border-radius: 20px; border: 1px solid var(--line); background: var(--glass); color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 8px; font: 600 14px Manrope, sans-serif; }
+.ltc i { width: 48px; height: 48px; border-radius: 50%; box-shadow: 0 0 18px rgba(255,255,255,0.15); }
+.ltc.on i, .ltx.on i { box-shadow: 0 0 22px currentColor, 0 0 0 3px #fff; }
+.ltc.on, .ltx.on { border-color: var(--cyan); }
+.ltxmas { display: flex; flex-wrap: wrap; gap: 14px; }
+.ltx { width: 200px; padding: 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--glass); color: var(--text); display: flex; flex-direction: column; gap: 10px; text-align: left; font: 700 16px Manrope, sans-serif; }
+.ltx i { display: block; height: 14px; border-radius: 8px; }
+.ltnote { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+.ltlog { color: var(--muted); font-size: 13px; margin-bottom: 30px; }
+.ltlog pre { white-space: pre-wrap; margin: 8px 0 0; }
+html.web .lthead { flex-wrap: wrap; gap: 16px; padding: 20px; }
+html.web .ltorb { width: 72px; height: 72px; }
+html.web .lttx h1 { font-size: 28px; }
+html.web .ltc { width: calc(20% - 12px); min-width: 58px; font-size: 11px; }
+html.web .ltc i { width: 36px; height: 36px; }
+html.web .ltx { width: calc(50% - 7px); }

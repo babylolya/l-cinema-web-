@@ -309,6 +309,39 @@
     document.getElementById('pClose').onclick = closePlayer;
   }
 
+  // ---------- «Свет»: the phone can't reach the strip itself, so it leaves commands for the projector in sync/led.json ----------
+  var LED = get('lc_led', { on: true, mode: 'color', bright: 80, rgb: [255, 61, 127], xmas: 0, anim: 2, speed: 40, fx: 1, film: 'ambient' });
+  var ledQ = [], ledT = null, ledBusy = false;
+  function ledLocal(c) {
+    var L = LED, k = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+    if (c.a === 'power') L.on = c.on;
+    else if (c.a === 'color') { L.rgb = c.rgb; L.mode = 'color'; L.on = true; }
+    else if (c.a === 'bright') { if (c.v != null) L.bright = k(c.v, 1, 100); if (c.d) L.bright = k(L.bright + c.d, 1, 100); L.on = true; }
+    else if (c.a === 'xmas') { L.xmas = c.i; L.mode = 'xmas'; L.on = true; }
+    else if (c.a === 'anim') { L.anim = c.v; L.mode = 'xmas'; L.on = true; }
+    else if (c.a === 'speed') { if (c.d) L.speed = k(L.speed + c.d, 0, 100); }
+    else if (c.a === 'fx') { L.fx = ((L.fx - 1 + (c.d || 0) + 100) % 100) + 1; L.mode = 'fx'; L.on = true; }
+    else if (c.a === 'film') L.film = c.mode;
+    put('lc_led', L);
+  }
+  async function ledFlush() {
+    if (ledBusy || !ledQ.length) return;
+    ledBusy = true;
+    var cmds = ledQ.splice(0, ledQ.length);
+    for (var tries = 0; tries < 3; tries++) {
+      try {
+        var g = await gh('/contents/sync/led.json'), sha = null, n = 0;
+        if (g.status === 200) { var j = await g.json(); sha = j.sha; try { n = JSON.parse(unb64(j.content)).n || 0; } catch (e) { } }
+        var body = { message: 'Свет с iPhone', content: b64(JSON.stringify({ n: n + 1, t: nowIso(), cmds: cmds })) };
+        if (sha) body.sha = sha;
+        var r = await gh('/contents/sync/led.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (r.ok) break;
+      } catch (e) { }
+    }
+    ledBusy = false;
+    if (ledQ.length) ledFlush();
+  }
+
   // ---------- the bridge the interface expects ----------
   var noop = function () { };
   window.Android = {
@@ -344,6 +377,13 @@
       // shared at most every 5 minutes
       if (!playsTimer) playsTimer = setTimeout(function () { playsTimer = null; syncUser().catch(function () { }); }, 5 * 60 * 1000);
     },
+    led: function (json) {
+      var c; try { c = JSON.parse(json); } catch (e) { return; }
+      if (c.a === 'connect') return;
+      ledLocal(c); ledQ.push(c);
+      clearTimeout(ledT); ledT = setTimeout(ledFlush, 600);
+    },
+    ledState: function () { var o = {}; for (var k in LED) o[k] = LED[k]; o.status = 'phone'; return JSON.stringify(o); },
     setRating: function (id, r) { setLocal(id, 'rating', r); },
     setLiked: function (id, v) { setLocal(id, 'liked', v); },
     setStatus: function (id, s) { if (s === 'watched') markWatched(id); else setLocal(id, 'status', s); }
