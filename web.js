@@ -388,6 +388,19 @@
     setLiked: function (id, v) { setLocal(id, 'liked', v); },
     setStatus: function (id, s) { if (s === 'watched') markWatched(id); else setLocal(id, 'status', s); }
   };
+  // a link sent to the bot: ask GitHub to add it right away instead of waiting for the hourly run
+  var botAsked = 0;
+  function botPeek() {
+    var m = MUSIC || {}; if (!m.bot || Date.now() - botAsked < 5 * 60000) return;
+    fetch('https://api.telegram.org/bot' + m.bot + '/getUpdates?timeout=0&offset=' + (m.offset || 0) + '&allowed_updates=' + encodeURIComponent('["message"]'))
+      .then(function (r) { return r.json(); }).then(function (j) {
+        var has = (j.result || []).some(function (u) { var x = u.message || {}; return (x.chat || {}).type === 'private' && /https?:\/\//.test((x.text || '') + (x.caption || '')); });
+        if (!has) return;
+        botAsked = Date.now();
+        gh('/actions/workflows/music.yml/dispatches', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: 'main' }) });
+      }).catch(function () { });
+  }
+  setInterval(botPeek, 90 * 1000); setTimeout(botPeek, 8000);
   setTimeout(sync, 50);
   setInterval(sync, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); else if (playsTimer) { clearTimeout(playsTimer); playsTimer = null; syncUser().catch(function () { }); } });
