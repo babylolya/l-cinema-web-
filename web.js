@@ -392,9 +392,10 @@
   var botAsked = 0;
   function botPeek() {
     var m = MUSIC || {}; if (!m.bot || Date.now() - botAsked < 5 * 60000) return;
-    fetch('https://api.telegram.org/bot' + m.bot + '/getUpdates?timeout=0&offset=' + (m.offset || 0) + '&allowed_updates=' + encodeURIComponent('["message"]'))
+    // anything the hourly run has not taken yet (new tracks in the channel, links sent to the bot): run it now
+    fetch('https://api.telegram.org/bot' + m.bot + '/getUpdates?timeout=0&offset=' + (m.offset || 0) + '&allowed_updates=' + encodeURIComponent('["message","channel_post"]'))
       .then(function (r) { return r.json(); }).then(function (j) {
-        var has = (j.result || []).some(function (u) { var x = u.message || {}; return (x.chat || {}).type === 'private' && /https?:\/\//.test((x.text || '') + (x.caption || '')); });
+        var has = (j.result || []).some(function (u) { var x = u.message || u.channel_post || {}; return x.audio || x.document || /https?:\/\//.test((x.text || '') + (x.caption || '')); });
         if (!has) return;
         botAsked = Date.now();
         gh('/actions/workflows/music.yml/dispatches', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: 'main' }) });
