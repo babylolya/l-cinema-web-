@@ -1561,7 +1561,7 @@
   function muOffPump() {
     if (muOffBusy || !muOffQ.length) { if (!muOffQ.length && !muOffBusy && muOffAll) { muOffAll = false; muOffRefresh().then(function () { if (view.name === 'music') render(null, true); }); } return; }
     var t = muOffQ.shift(); muOffBusy = 1;
-    tgLink(t.file).catch(function (e) { if (t.gh && window.ghTrack) return window.ghTrack(t.uid); throw e; }).then(function (u) { return muKeep(t, u); }).catch(function () {}).then(function () {
+    (t.gh && window.ghTrack ? window.ghTrack(t.uid).catch(function () { return tgLink(t.file); }) : tgLink(t.file)).then(function (u) { return muKeep(t, u); }).catch(function () {}).then(function () {
       muOffBusy = 0; var b = document.getElementById('mu-offn'); if (b) b.textContent = muOffCount() + ' / ' + muTracks().length;
       setTimeout(muOffPump, (A && A.muSave) ? 2500 : 200);
     });
@@ -1577,6 +1577,8 @@
     // a kept copy plays first (no internet needed); otherwise a fresh link from Telegram, and the track is kept for next time
     muLocalUrl(uid).then(function (loc) {
       if (loc) return { u: loc, local: true };
+      // iPhone page: Safari can't play Telegram's file links properly (no seeking, no saving), so the copy on GitHub comes first
+      if (t.gh && window.ghTrack) return window.ghTrack(t.uid).then(function (u) { return { u: u, blob: true }; }, function () { return tgLink(t.file).then(function (u) { return { u: u }; }); });
       return tgLink(t.file).then(function (u) { return { u: u }; }, function (e) {
         // Telegram can't be reached from here: the copy kept on GitHub
         if (t.gh && window.ghTrack) return window.ghTrack(t.uid).then(function (u) { return { u: u, blob: true }; });
