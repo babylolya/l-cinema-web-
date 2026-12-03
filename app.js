@@ -1537,6 +1537,11 @@
       var t = muNow();
       if (!t || !MU._want || MU._uid !== t.uid) return;          // an old or empty source, not the track asked for
       if (MU.error && MU.error.code === 1) return;               // loading was stopped on purpose
+      // a saved copy that does not play: forget it and fetch the track again
+      if (muOff[t.uid] && muRetried !== t.uid) {
+        delete muOff[t.uid];
+        try { if (window.caches) caches.open(MU_CACHE).then(function (c) { c.delete(muOffKey(t.uid)); }); } catch (e) {}
+      }
       if (muRetried !== t.uid) { muRetried = t.uid; muLoad(true); return; }
       muFails++;
       if (muFails >= 3) { muFails = 0; muErr = 'Треки не включаются — проверь интернет и нажми ▶ ещё раз'; try { MU.pause(); } catch (e) {} muUi(); return; }
@@ -1562,11 +1567,20 @@
     if (!window.caches) return Promise.resolve();
     return caches.open(MU_CACHE).then(function (c) { return c.keys(); }).then(function (ks) { muOff = {}; ks.forEach(function (r) { muOff[r.url.split('/').pop()] = 1; }); }).catch(function () {});
   }
+  // Safari plays a saved file only when it is labelled as audio: the label is worked out from the file's first bytes
+  window.muAudioBlob = function (b) {
+    return b.slice(0, 12).arrayBuffer().then(function (ab) {
+      var u = new Uint8Array(ab), s4 = String.fromCharCode.apply(null, u.subarray(4, 8)), s0 = String.fromCharCode.apply(null, u.subarray(0, 4));
+      var type = s4 === 'ftyp' ? 'audio/mp4' : s0 === 'OggS' ? 'audio/ogg' : s0 === 'fLaC' ? 'audio/flac' : s0 === 'RIFF' ? 'audio/wav' : 'audio/mpeg';
+      return b.type === type ? b : new Blob([b], { type: type });
+    }, function () { return b; });
+  };
   function muLocalUrl(uid) {
     if (!muOff[uid]) return Promise.resolve('');
     try { if (A && A.muLocal) return Promise.resolve(A.muLocal(uid) || ''); } catch (e) {}
     if (!window.caches) return Promise.resolve('');
     return caches.open(MU_CACHE).then(function (c) { return c.match(muOffKey(uid)); }).then(function (r) { return r ? r.blob() : null; })
+      .then(function (b) { return b ? window.muAudioBlob(b) : null; })
       .then(function (b) { return b ? URL.createObjectURL(b) : ''; }).catch(function () { return ''; });
   }
   function muKeep(t, url) {

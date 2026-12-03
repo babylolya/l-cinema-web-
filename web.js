@@ -46,7 +46,7 @@
   window.ghTrack = function (uid) {
     return gh('/contents/music/files/' + encodeURIComponent(uid) + '.mp3?ref=media', { headers: { Accept: 'application/vnd.github.raw+json' } })
       .then(function (r) { if (!r.ok) throw new Error('нет копии'); return r.blob(); })
-      .then(function (b) { return URL.createObjectURL(b.type ? b : new Blob([b], { type: 'audio/mpeg' })); });
+      .then(function (b) { return window.muAudioBlob ? window.muAudioBlob(b) : b; }).then(function (b) { return URL.createObjectURL(b); });
   };
   function nowIso() { var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
   function b64(s) { return btoa(unescape(encodeURIComponent(s))); }
