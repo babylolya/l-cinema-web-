@@ -187,6 +187,7 @@
   // ---------- icons ----------
 
   var I = {
+    more: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
     bulb: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
     share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
     close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -280,7 +281,29 @@
       '<div class="row" data-row="' + esc(id) + '">' + cards + '</div></section>';
   }
 
+  // phone: five clear tabs with names; the rest lives under «Ещё»
+  var navMore = false;
+  window.addEventListener('resize', function () { var ph = window.innerWidth <= 760; if (ph !== window.__navPh) { window.__navPh = ph; try { render(null, true); } catch (e) {} } });
+  function navPhone() {
+    var isMusic = view.name === 'music' || view.name === 'books' || view.name === 'book' || view.name === 'author';
+    var moreOn = view.name === 'diary' || view.name === 'downloads' || view.name === 'light';
+    var tabs = [['home', 'Главная', I.home, view.name === 'home'], ['genres', 'Жанры', I.grid, view.name === 'genres' || view.name === 'genre' || view.name === 'coll'],
+      ['music', 'Музыка', I.note, isMusic], ['savers', 'Заставки', I.saver, view.name === 'savers']];
+    var h = '<nav class="nav glass pnav">';
+    tabs.forEach(function (t) {
+      h += '<button class="pt' + (t[3] && !navMore ? ' on' : '') + (t[0] === 'music' && ((MU && !MU.paused) || (AU && !AU.paused)) ? ' live' : '') + '" data-f data-key="nav-' + t[0] + '" data-act="go:' + t[0] + '">' + t[2] + '<span>' + t[1] + '</span></button>';
+    });
+    h += '<button class="pt' + (moreOn || navMore ? ' on' : '') + (S.syncing ? ' busy' : '') + '" data-f data-key="nav-more" data-act="navmore">' + I.more + '<span>Ещё</span></button></nav>';
+    if (navMore) {
+      var it = [['diary', 'Дневник', 'Что посмотрела и оценки', I.diary], ['downloads', 'Загрузки', 'Добавить фильмы, время', I.down], ['light', 'Свет', 'Лента под фильм и музыку', I.bulb]];
+      h += '<div class="pmore" data-act="navmore"><div class="pmcard" data-act="navstay"><span class="pmgrip"></span>';
+      it.forEach(function (x) { h += '<button class="pmrow' + (view.name === x[0] ? ' on' : '') + '" data-f data-key="nm-' + x[0] + '" data-act="go:' + x[0] + '"><span class="pmic">' + x[3] + '</span><span class="pmtx"><b>' + x[1] + '</b><small>' + x[2] + '</small></span></button>'; });
+      h += '<button class="pmrow" data-f data-key="nm-sync" data-act="sync"><span class="pmic' + (S.syncing ? ' spin' : '') + '">' + I.sync + '</span><span class="pmtx"><b>Обновить</b><small>' + (S.syncing ? 'Обновляю…' : (S.syncedAt ? 'Обновлено в ' + esc(String(S.syncedAt).slice(11, 16)) : 'Забрать новое')) + '</small></span></button></div></div>';
+    }
+    return h;
+  }
   function nav() {
+    if (document.documentElement.className.indexOf('web') >= 0 && window.innerWidth <= 760) return navPhone();
     var items = [['home', 'Главная', I.home], ['genres', 'Жанры', I.grid], ['diary', 'Дневник', I.diary], ['music', 'Музыка', I.note], ['savers', 'Заставки', I.saver], ['downloads', 'Загрузки', I.down], ['light', 'Свет', I.bulb]];
     var h = '<nav class="nav glass"><div class="logo">L·C</div>';
     for (var i = 0; i < items.length; i++) {
@@ -2496,7 +2519,7 @@
     if (cmd === 'play' || cmd === 'restart' || cmd === 'saver') { if (AU && !AU.paused) AU.pause(); }
     if (abAct(cmd, arg)) return;
     switch (cmd) {
-      case 'go':
+      case 'go': if (navMore) { navMore = false; if (view.name === arg) { render(null, true); return; } }
         full = -1;
         if (view.name === arg) return;
         stack = [];
@@ -2535,6 +2558,8 @@
       case 'muplren': view.rename = true; render('pl-in', true); try { var ri = document.getElementById('pl-name'); if (ri) { ri.focus(); ri.select(); } } catch (e) {} return;
       case 'muplsave': { var ps = muPl(view.pl), ri2 = document.getElementById('pl-name'); if (ps && ri2 && ri2.value.trim()) { ps.name = ri2.value.trim().slice(0, 40); muPlSave(ps); } view.rename = false; render('pl-play', true); return; }
       case 'mupldel': { if (confirmKey !== 'pl-del') { confirmKey = 'pl-del'; render('pl-del', true); return; } confirmKey = null; muSet('mpl', view.pl, { del: true }); if (stack.length) app.back(); else { view = { name: 'music' }; render('pl-new', false); } return; }
+      case 'navstay': return;
+      case 'navmore': navMore = !navMore; render(navMore ? 'nm-diary' : 'nav-more', true); return;
       case 'muopen': muFull = true; render('mu-play', true); return;
       case 'muclose': muPick = false; muCloseFull(); return;
       case 'muoffall': muKeepAll(); return;
@@ -2754,6 +2779,7 @@
     },
     back: function () {
       if (rateFor) { rateFor = ''; render('f-play', false); return true; }
+      if (navMore) { navMore = false; render('nav-more', true); return true; }
       if (muPick) { muPick = false; render('mf-add', true); return true; }
       if (muFull) { muCloseFull(); return true; }
       if (full >= 0) { full = -1; render(null, true); return true; }

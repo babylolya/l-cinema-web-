@@ -340,3 +340,38 @@ html.web .mmini { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bott
 html.web body.playing .mmini { display: none; }
 html.web #main { padding-bottom: 170px; }
 @media (max-width: 760px) { html.web .mnow .mbig { max-width: 210px; } }
+
+/* ===== Phone tab bar: five named tabs, the rest under «Ещё» ===== */
+@media (max-width: 760px) {
+  html.web .nav.pnav { height: 66px; padding: 0 6px; justify-content: space-around; gap: 0 !important; border-radius: 26px;
+    background: rgba(20,16,28,0.72); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); border: 1px solid rgba(255,255,255,0.1); border-top-color: rgba(255,255,255,0.18); }
+  html.web .pt { -webkit-flex: 1 1 0; flex: 1 1 0; min-width: 0; height: 56px; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+    padding: 0; border: 0; border-radius: 18px; background: none; color: rgba(255,255,255,0.55); font: inherit; cursor: pointer; transition: color .15s, transform .1s ease-out; position: relative; }
+  html.web .pt svg { width: 24px; height: 24px; margin-bottom: 3px; transition: transform .2s; }
+  html.web .pt span { font-size: 10.5px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+  html.web .pt.on { color: #fff; }
+  html.web .pt.on svg { color: #FF7FE3; filter: drop-shadow(0 0 8px rgba(255,95,219,0.7)); transform: translateY(-1px); }
+  html.web .pt.on::before { content: ''; position: absolute; top: 4px; left: 50%; width: 46px; height: 32px; margin-left: -23px; border-radius: 16px; background: rgba(255,95,219,0.14); z-index: -1; }
+  html.web .pt:active { transform: scale(0.92); }
+  html.web .pt.live::after { content: ''; position: absolute; top: 8px; right: calc(50% - 18px); width: 7px; height: 7px; border-radius: 50%; background: #5CF2FF; box-shadow: 0 0 8px #5CF2FF; }
+  html.web .pt.busy svg { animation: spin 1.2s linear infinite; }
+  html.web .pt:focus { outline: none; }
+  /* «Ещё»: a sheet above the bar */
+  html.web .pmore { position: fixed; z-index: 49; top: 0; left: 0; right: 0; bottom: 0; background: rgba(6,4,10,0.45); -webkit-animation: pmFade .2s ease-out; animation: pmFade .2s ease-out; }
+  html.web .pmcard { position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 84px); padding: 10px 8px 8px; border-radius: 26px;
+    background: rgba(30,26,40,0.82); -webkit-backdrop-filter: blur(28px) saturate(1.6); backdrop-filter: blur(28px) saturate(1.6); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    -webkit-animation: pmRise .28s cubic-bezier(.32,.72,0,1); animation: pmRise .28s cubic-bezier(.32,.72,0,1); }
+  html.web .pmgrip { display: block; width: 36px; height: 4px; margin: 0 auto 8px; border-radius: 2px; background: rgba(255,255,255,0.25); }
+  html.web .pmrow { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; width: 100%; padding: 10px; border: 0; border-radius: 18px; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; transition: background .15s, transform .1s; }
+  html.web .pmrow:active { background: rgba(255,255,255,0.08); transform: scale(0.98); }
+  html.web .pmrow.on { background: rgba(255,95,219,0.12); }
+  html.web .pmrow:focus { outline: none; }
+  html.web .pmic { width: 44px; height: 44px; -webkit-flex-shrink: 0; flex-shrink: 0; border-radius: 14px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; background: rgba(255,255,255,0.08); color: #FF9BEA; }
+  html.web .pmic svg { width: 22px; height: 22px; }
+  html.web .pmic.spin svg { animation: spin 1.2s linear infinite; }
+  html.web .pmtx { margin-left: 14px; min-width: 0; }
+  html.web .pmtx b { display: block; font-size: 16px; font-weight: 700; }
+  html.web .pmtx small { display: block; font-size: 13px; opacity: .6; margin-top: 1px; }
+  @keyframes pmFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pmRise { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+}
