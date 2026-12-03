@@ -1371,11 +1371,13 @@
       })(t);
     }
   }
+  // a small copy of the big cover for lists (Deezer and Apple give any size); the iPhone uses it instead of Telegram's
+  function muSmall(u) { return String(u).replace(/\/\d+x\d+-000000-80-0-0\.jpg$/, '/250x250-000000-80-0-0.jpg').replace(/\/\d+x\d+bb\.jpg$/, '/300x300bb.jpg'); }
   var MU_BIG = { mfcv: 1, mfbg: 1, mbg: 1, mpcv: 1, mbig: 1 };
   function muCoverImg(t, cls) {
-    var hue = hash(t.uid || t.title || '') % 360, u = (MU_BIG[cls] && t.hq) || muCoverUrl(t);
+    var hue = hash(t.uid || t.title || '') % 360, u = (MU_BIG[cls] && t.hq) || ((!t.cover || document.documentElement.className.indexOf('web') >= 0) && t.hq ? muSmall(t.hq) : muCoverUrl(t));
     return '<span class="' + cls + '" style="background:linear-gradient(150deg,hsl(' + hue + ',60%,38%),hsl(' + ((hue + 70) % 360) + ',65%,16%))">' + I.note +
-      '<img' + (MU_BIG[cls] && t.hq ? '' : ' data-mc="' + esc(t.uid) + '"') + ' alt=""' + (u ? ' src="' + esc(u) + '"' : ' style="display:none"') + ' onerror="this.style.display=\'none\'"></span>';
+      '<img' + (t.hq && (MU_BIG[cls] || !t.cover || document.documentElement.className.indexOf('web') >= 0) ? '' : ' data-mc="' + esc(t.uid) + '"') + ' alt=""' + (u ? ' src="' + esc(u) + '"' : ' style="display:none"') + ' onerror="this.style.display=\'none\'"></span>';
   }
   // new posts show up at once: the app peeks at the bot's fresh updates itself (the GitHub job saves them later)
   var muLiveAt = 0, muLiveBusy = false, muExtra = [];
