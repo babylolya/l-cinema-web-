@@ -267,9 +267,9 @@
       over = '<div class="overlay"><span>' + esc(isSeries(f) ? r.label.replace('Продолжить ', '') : clock(f.pos)) + '</span><div class="bar"><i style="width:' + fr + '%"></i></div></div>';
     }
     var sub = watched(f) && f.rating ? '<span class="stars-t">' + starsText(f.rating) + '</span>' + (f.liked ? ' <span style="color:#FF4FD8">♥</span>' : '')
-      : (watched(f) ? 'посмотрела' : '<span class="want-t">' + (isWant(f) ? 'хочу' : (isSeries(f) ? 'сериал' : 'новое')) + '</span>' + (f.year ? ' · ' + f.year : ''));
+      : (watched(f) ? 'посмотрела' : '<span class="want-t">' + (isWant(f) ? 'хочу' : 'новое') + '</span>' + (f.year ? ' · ' + f.year : ''));
     return '<div class="card' + (r.active ? ' resume' : '') + '" data-f tabindex="0" data-key="c-' + esc(row) + '-' + esc(f.id) + '" data-act="film:' + esc(f.id) + '">' +
-      '<div class="poster" style="background:' + color(f) + '">' + (over ? (f.poster ? '<img ' + psrc(f.poster) + ' alt="" onerror="this.remove()">' : '') : posterInner(f)) + over + '</div>' +
+      '<div class="poster" style="background:' + color(f) + '">' + (isSeries(f) ? '<span class="sbadge">Сериал</span>' : '') + (over ? (f.poster ? '<img ' + psrc(f.poster) + ' alt="" onerror="this.remove()">' : '') : posterInner(f)) + over + '</div>' +
       '<div class="ct">' + esc(f.title) + '</div><div class="cm">' + sub + '</div></div>';
   }
 
