@@ -1927,3 +1927,12 @@ html.web .ltx { width: calc(50% - 7px); }
 /* series badge on the poster instead of the word in the title */
 .poster .sbadge { position: absolute; top: 8px; left: 8px; z-index: 3; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em;
   color: #fff; background: rgba(20,12,34,.62); border: 1px solid rgba(255,255,255,.18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+/* «Новогодний эфир» (FROSTALGIA live) on the Christmas page */
+.xmlive { display: -webkit-inline-flex; display: inline-flex; -webkit-align-items: center; align-items: center; margin-right: 10px; padding: 10px 16px; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700; color: #fff;
+  background: rgba(200,20,40,0.72); border: 1px solid rgba(255,255,255,0.28); -webkit-flex-shrink: 0; flex-shrink: 0; }
+.xmlive i { width: 8px; height: 8px; border-radius: 50%; background: #fff; margin-right: 8px; -webkit-animation: xmlv 1.4s ease-in-out infinite; animation: xmlv 1.4s ease-in-out infinite; }
+@-webkit-keyframes xmlv { 50% { opacity: .25; } } @keyframes xmlv { 50% { opacity: .25; } }
+.xmlive:focus, html.mac .xmlive:hover { outline: none; box-shadow: 0 0 0 3px #fff; }
+html.web .xmlive { padding: 9px 13px; font-size: 14px; }
+html.web .xmlive:focus { box-shadow: none; }

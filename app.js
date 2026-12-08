@@ -536,6 +536,7 @@
           '</div>' +
           (pics.length > 1 ? '<div class="xmdots inframe">' + pics.map(function (p, i) { return '<i class="' + (i === xmIdx ? 'on' : '') + '">❄</i>'; }).join('') + '</div>' : '') +
         '<div class="xmhbot">' +
+          (frostIdx() >= 0 ? '<button class="xmlive" data-f data-key="xm-live" data-act="tvplay:f:' + frostIdx() + '"><i></i>Новогодний эфир</button>' : '') +
           (cur ? '<button class="xmnow" data-f data-key="xm-now" data-act="film:' + esc(cur.f.id) + '"><span class="xmnk">Сейчас на экране</span><span class="xmnt" id="xm-nt">' + esc(cur.f.title) + '</span><span class="xmna">Открыть →</span></button>' : '<span></span>') +
         '</div>' +
       '</section>';
@@ -1185,8 +1186,12 @@
     { id: 'r1', name: 'Россия 1', rt: '2742a3c42be661ea732705f80adb7bdd' },
     { id: 'ntv', name: 'НТВ', rt: 'c37cd74192c6bc3d6cd6077c0c4fd686' },
     { id: 'stslove', name: 'СТС Love', rt: '32dc45cf878497abe1c9695e228f039b' },
-    { id: 'subbota', name: 'Суббота!', rt: '310744c10a5809da38aa445c952976da' }
+    { id: 'subbota', name: 'Суббота!', rt: '310744c10a5809da38aa445c952976da' },
+    // FROSTALGIA: a Christmas channel of old cartoons for one week, from VK Video Live (opens abroad without VPN)
+    { id: 'frost', name: 'FROSTALGIA ❄', rt: 'vk:frostalgia', url: 'https://live.vkvideo.ru/frostalgia', until: '2026-12-14' }
   ];
+  function tvOn(c) { return !c.until || new Date().toISOString().slice(0, 10) < c.until; }
+  function frostIdx() { for (var i = 0; i < TV_FREE.length; i++) if (TV_FREE[i].id === 'frost' && tvOn(TV_FREE[i])) return i; return -1; }
   function tvUrl(c) { return c.url || ('https://rutube.ru/live/video/' + c.rt + '/'); }
   function playTv(group, i) {
     var c = (group === 'm' ? TV_MAIN : TV_FREE)[i]; if (!c) return;
@@ -1293,7 +1298,7 @@
         '<span class="tvabout">' + esc(c.about) + '</span></button>';
     }
     h += '</div><section class="tvfree"><h2 class="h2">Без VPN</h2><div class="tvchips">';
-    for (var j = 0; j < TV_FREE.length; j++) h += '<button class="tvchip" data-f data-key="tvf-' + TV_FREE[j].id + '" data-act="tvplay:f:' + j + '"><i></i>' + esc(TV_FREE[j].name) + '</button>';
+    for (var j = 0; j < TV_FREE.length; j++) if (tvOn(TV_FREE[j])) h += '<button class="tvchip" data-f data-key="tvf-' + TV_FREE[j].id + '" data-act="tvplay:f:' + j + '"><i></i>' + esc(TV_FREE[j].name) + '</button>';
     return h + '</div></section>';
   }
 
