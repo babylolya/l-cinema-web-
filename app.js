@@ -1188,7 +1188,7 @@
     { id: 'stslove', name: 'СТС Love', rt: '32dc45cf878497abe1c9695e228f039b' },
     { id: 'subbota', name: 'Суббота!', rt: '310744c10a5809da38aa445c952976da' },
     // FROSTALGIA: a Christmas channel of old cartoons for one week, from VK Video Live (opens abroad without VPN)
-    { id: 'frost', name: 'FROSTALGIA ❄', rt: 'vk:frostalgia', url: 'https://live.vkvideo.ru/frostalgia', until: '2026-12-14' }
+    { id: 'frost', name: 'FROSTALGIA ❄', rt: 'vk:frostalgia', url: 'https://live.vkvideo.ru/frostalgia', tg: 'https://t.me/+_t0yQj6-vDI1Y2Ey', until: '2026-12-14' }
   ];
   function tvOn(c) { return !c.until || new Date().toISOString().slice(0, 10) < c.until; }
   function frostIdx() { for (var i = 0; i < TV_FREE.length; i++) if (TV_FREE[i].id === 'frost' && tvOn(TV_FREE[i])) return i; return -1; }
@@ -1198,6 +1198,8 @@
     if (AU && !AU.paused) AU.pause();
     if (group === 'm' && A.openVpn) A.openVpn(tvUrl(c));
     else if (c.rt && A.playLive) A.playLive(c.rt, c.name, tvUrl(c));
+    // iPhone / Mac: VK's site doesn't open on Thai networks, Telegram does
+    else if (c.tg && A.openUrl) A.openUrl(c.tg);
     else if (A.openUrl) A.openUrl(tvUrl(c));
   }
 
