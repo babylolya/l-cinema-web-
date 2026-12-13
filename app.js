@@ -891,6 +891,12 @@
       var rest = shuf(films.filter(function (f) { return pics(f) && (!heroCont || f.id !== heroCont.id); }));
       pool = (heroCont ? [heroCont] : []).concat(rest).slice(0, 12);
     }
+    // until 1 January the top panel is all New Year: the live channel first, then only the Christmas collection
+    if (frostIdx() >= 0) {
+      var xc = (S.collections || []).filter(function (c) { return c.theme === 'christmas'; })[0];
+      var xl = xc ? shuf(collFilms(xc).filter(pics)) : [];
+      if (xl.length) pool = xl.slice(0, 11);
+    }
     var ids = pool.map(function (f) { return f.id; });
     if (frostIdx() >= 0) ids = [FROST_ID].concat(ids).slice(0, 12);
     if (ids.join('|') !== heroList.join('|')) { heroList = ids; heroIdx = 0; }
