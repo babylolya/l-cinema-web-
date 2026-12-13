@@ -646,7 +646,7 @@
       for (var i = 0; i < list.length; i++) list[i].className = 'ftoon' + (i === frostI ? ' on' : '');
     }, 180);
   }
-  setInterval(function () { if (view.name === 'home') frostTick(); }, 3200);
+  setInterval(function () { if (view.name === 'home') frostTick(); }, 9000);
 
   function kickerOf(hero) {
     if (hero && hero.frost) return 'Новогодний эфир'; return resume(hero).active ? 'Продолжить просмотр' : (watched(hero) ? 'Уже смотрела' : (isWant(hero) ? 'Хочу посмотреть' : 'Новое')); }
