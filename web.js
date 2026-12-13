@@ -405,4 +405,22 @@
   setTimeout(sync, 50);
   setInterval(sync, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); else if (playsTimer) { clearTimeout(playsTimer); playsTimer = null; syncUser().catch(function () { }); } });
+
+  // a home-screen app stays loaded for days: when a new version of the page is published, reload by itself
+  // (only while nothing plays, and only when the app is opened again or sits idle)
+  var verTag = null;
+  function verCheck() {
+    fetch('app.js?h=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      var t = r.headers.get('etag') || r.headers.get('last-modified') || '';
+      if (!t) return;
+      if (verTag === null) { verTag = t; return; }
+      if (t === verTag) return;
+      var au = document.querySelectorAll('audio, video'), busy = false;
+      for (var i = 0; i < au.length; i++) if (!au[i].paused) busy = true;
+      if (!busy) location.reload();
+    }).catch(function () { });
+  }
+  setTimeout(verCheck, 3000);
+  setInterval(verCheck, 3 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) verCheck(); });
 })();
