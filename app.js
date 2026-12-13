@@ -2524,6 +2524,8 @@
     try { txt = A.state(); S = JSON.parse(txt); } catch (e) { S = { films: [], error: 'Не получилось прочитать библиотеку' }; DIAG.errs.push('state: ' + e); }
     if (DIAG.tState.length < 12) DIAG.tState.push((Date.now() - t0) + 'ms/' + Math.round(txt.length / 1024) + 'KB');
     if (!S.films) S.films = [];
+    // a film with several posters shows a different one each time the app opens
+    S.films.forEach(function (f) { if (f.posters && f.posters.length) f.poster = f.posters[hash(f.id + '|p|' + SEED) % f.posters.length]; });
     // projector (1 GB): smaller pictures — the big ones are sharp on a 4K screen but eat the memory and make the remote lag
     if (!S.platform) {
       var sm = function (u) { return typeof u === 'string' ? u.replace('/t/p/w500/', '/t/p/w342/').replace('/t/p/w1280/', '/t/p/w780/').replace('/t/p/original/', '/t/p/w780/') : u; };
