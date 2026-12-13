@@ -2005,3 +2005,19 @@ html.web .frosthero .crt .ant { height: 40px; }
   html.web .ep.pic .s { display: none; }
   html.web .ep.pic .t b { font-size: 15px; line-height: 1.25; }
 }
+
+/* ---------- «Итоги года» in the app's own colours: pink and violet neon on dark glass ---------- */
+.wrhero { background: radial-gradient(ellipse at 0% 0%, rgba(255,79,216,0.45), rgba(255,79,216,0) 55%), radial-gradient(ellipse at 100% 100%, rgba(140,92,255,0.5), rgba(140,92,255,0) 60%), #170F24;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(255,79,216,0.18), 0 24px 60px rgba(0,0,0,0.45); }
+.wrk { color: var(--cyan); text-shadow: 0 0 10px rgba(92,242,255,0.6); font-weight: 700; }
+.wrbig { position: relative; overflow: hidden; color: #fff;
+  background: radial-gradient(ellipse at 110% -10%, rgba(92,242,255,0.35), rgba(92,242,255,0) 45%), linear-gradient(135deg, #FF4FD8 0%, #B44DFF 55%, #6A4DFF 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.14) inset, 0 18px 50px rgba(180,77,255,0.45), 0 0 80px rgba(255,79,216,0.25); }
+.wrbig:after { content: ''; position: absolute; right: -40px; bottom: -60px; width: 240px; height: 240px; border-radius: 50%;
+  border: 26px solid rgba(255,255,255,0.10); box-shadow: 0 0 0 30px rgba(255,255,255,0.05); }
+.wrbig .wrnum { text-shadow: 0 6px 30px rgba(60,0,90,0.35); }
+.wrbig .wrlbl { color: rgba(255,255,255,0.9); }
+.wrtile { position: relative; background: linear-gradient(160deg, rgba(255,79,216,0.14), rgba(120,92,255,0.10)); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+.wrtile b { background: linear-gradient(90deg, #fff, #FFB3F0); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.wrmonth { background: linear-gradient(135deg, rgba(92,242,255,0.14), rgba(140,92,255,0.14)); box-shadow: inset 0 0 0 1px rgba(92,242,255,0.18); }
+html.lite .wrtile b { -webkit-text-fill-color: #fff; background: none; }
