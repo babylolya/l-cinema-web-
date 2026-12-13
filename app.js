@@ -377,14 +377,17 @@
     var im = document.images, ld = 0; for (var i = 0; i < im.length; i++) if (im[i].complete && im[i].naturalWidth > 1) ld++;
     try { A.beat(view.name + ' imgs:' + ld + '/' + im.length + ' dom:' + document.getElementsByTagName('*').length); } catch (e) {}
   }, 4000);
-  setTimeout(function () {
+  function sendReport() {
     if (!A || !A.report || S.platform) return;
     var im = document.images, ok = 0, bad = 0, wait = 0;
     for (var i = 0; i < im.length; i++) { if (!im[i].complete) wait++; else if (im[i].naturalWidth > 0) ok++; else bad++; }
     var badSrc = []; for (var j = 0; j < im.length && badSrc.length < 5; j++) if (im[j].complete && !im[j].naturalWidth) badSrc.push(String(im[j].src).slice(0, 90));
     try { A.report(JSON.stringify({ ua: navigator.userAgent, screen: innerWidth + 'x' + innerHeight + '@' + (window.devicePixelRatio || 1), novars: document.documentElement.className.indexOf('novars') >= 0,
       films: (S.films || []).length, imgsOk: ok, imgsBad: bad, imgsLoading: wait, badSrc: badSrc, errs: DIAG.errs, tState: DIAG.tState, tRender: DIAG.tRender, syncErr: S.error || '', syncedAt: S.syncedAt || '' })); } catch (e) {}
-  }, 25000);
+  }
+  // once after start, then every 10 minutes (so the strip and player state can be seen while a film plays)
+  setTimeout(sendReport, 25000);
+  setInterval(sendReport, 600000);
 
   function collFilms(c) {
     if (c.auto === 'liked') return S.films.filter(function (f) { return f.liked; });
