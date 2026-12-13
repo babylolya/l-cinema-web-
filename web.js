@@ -417,6 +417,7 @@
       if (t === verTag) return;
       var au = document.querySelectorAll('audio, video'), busy = false;
       for (var i = 0; i < au.length; i++) if (!au[i].paused) busy = true;
+      try { if (navigator.mediaSession && navigator.mediaSession.playbackState === 'playing') busy = true; } catch (e) { }
       if (!busy) location.reload();
     }).catch(function () { });
   }
