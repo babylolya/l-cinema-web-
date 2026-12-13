@@ -110,7 +110,7 @@
   function originOk(f, o) { return !o || o === 'all' || (o === 'cartoon' ? isCartoon(f) : o === 'ru' ? isRu(f) : !isRu(f)); }
   function isWant(f) { return f.status === 'want'; }
   function isNew(f) { return !watched(f) && !isWant(f); }
-  function byId(id) { for (var i = 0; i < S.films.length; i++) if (S.films[i].id === id) return S.films[i]; return null; }
+  function byId(id) { if (id === FROST_ID) return FROST_FILM; for (var i = 0; i < S.films.length; i++) if (S.films[i].id === id) return S.films[i]; return null; }
 
   function clock(ms) {
     var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
@@ -614,7 +614,42 @@
   }
   var SEED = String(Math.random()).slice(2);
 
-  function kickerOf(hero) { return resume(hero).active ? 'Продолжить просмотр' : (watched(hero) ? 'Уже смотрела' : (isWant(hero) ? 'Хочу посмотреть' : 'Новое')); }
+  // ---------- FROSTALGIA in the top panel until 1 January: an old TV showing the cartoons' opening screens ----------
+  var FROST_ID = '__frostalgia';
+  var FROST_FILM = { id: FROST_ID, title: 'Новогодний эфир', frost: true };
+  var FROST_TOONS = [["Губка Боб Квадратные Штаны", "/f3f5OzzYd8m3zN47DAjKs0sbx00.jpg", "/imM7dqtVl070IIKyOqzOHmHFXqq.png"], ["Эй, Арнольд!", "/6neiLkVRYIVbbRTLhlSLtt8o5di.jpg", "/AaJ8jr3A5cu3TP6cMTFisPJ2rJF.png"], ["Ох, уж эти детки!", "/fKpfCR3l0WukHTkI6Z2ySX1if4P.jpg", "/jHnQ2RJuVM076E1MpWq8VTWwbMb.png"], ["Волшебные покровители", "/pDT10nmEBz9RYCV0chJLniLfT5D.jpg", "/e8TokAgkQrzZIbEPdskUP58ud8m.png"], ["Эд, Эдд и Эдди", "/iRbNLYmqlxbqkfCuAmHaFwZ9ocY.jpg", "/64OrUQAcLJ7cKaRg1SNox4VM02S.png"], ["Лаборатория Декстера", "/yqKI437ohJAF9EQYkPYH0PTBDEt.jpg", "/iOvLTRczrQCoHLFlcpa4nGxAITE.png"], ["Джонни Браво", "/yjmemOZIkskkY5fKRlI8VTvCESB.jpg", "/lmAc8N9C1lFBJ5RehFuJc6PxGqz.png"], ["Тотали Спайс!", "/gbmN2y9Dqm6XKEev1kd8GkGLLn.jpg", "/1MBWwB8gHl6F05DuccNQ4u2uK61.png"], ["Чип и Дейл спешат на помощь", "/2yXFFErpVFDPbiQZqvJSomR2fIM.jpg", "/gj4N6nLxEzXHlJpFUKR1IRYoHLi.png"], ["Утиные истории", "/xITlloKrbhwDsY1L8eaMMHHXCf.jpg", "/rx0din6FtPgTy5ZRAI2JuOCH283.png"], ["Суперкрошки", "/gnK2nptRXra4RnKgGqAWFSqP5aG.jpg", "/4FwWJbsxMhkFD84q6sYkwWg3lA9.png"], ["Ким Пять-с-плюсом", "/olYeeEi5aa197P0s8ETXyriP9Ih.jpg", "/3HByrE3gM2s1pbqDRKAmP2I5Pix.png"], ["Кураж – трусливый пёс", "/dugFpakDXxjDjEUloukNqAx3cjK.jpg", "/lR5PkysX8Y3GNFPj5WOkXy315fp.png"], ["Где ты, Скуби-Ду?", "/tZq2fV8nmbVcjB7jEAh9Trog0P7.jpg", "/vvj9cvWR6L4AQbcs3PnzGvnyaIe.png"]];
+  var frostI = 0, frostTimer = null;
+  function frostHeroHtml(idx, n) {
+    var lite = document.documentElement.classList.contains('lite'), w = lite ? 'w500' : 'w780';
+    var scr = FROST_TOONS.map(function (t, i) {
+      return '<div class="ftoon' + (i === frostI % FROST_TOONS.length ? ' on' : '') + '"><img class="ftb" src="https://image.tmdb.org/t/p/' + w + t[1] + '" alt="" onerror="this.style.display=\'none\'">' +
+        (t[2] ? '<img class="ftl" src="https://image.tmdb.org/t/p/w300' + t[2] + '" alt="" onerror="this.style.display=\'none\'">' : '') + '<span class="ftn">' + esc(t[0]) + '</span></div>';
+    }).join('');
+    var dots = '';
+    if (n > 1) { dots = '<div class="dots">'; for (var d = 0; d < n; d++) dots += '<button class="dot' + (d === idx ? ' on' : '') + '" data-f data-key="dot-' + d + '" data-act="hero:' + d + '" aria-label="Слайд ' + (d + 1) + '"><i></i></button>'; dots += '</div>'; }
+    return '<section class="hero glass has-bd frosthero" data-hero="' + FROST_ID + '">' +
+      '<div class="bg"><div class="fsnow"></div><div class="crt"><i class="ant a1"></i><i class="ant a2"></i><div class="cab"><div class="scr">' + scr +
+        '<div class="fstatic"></div><div class="fscan"></div><div class="fglare"></div><span class="flive"><i></i>LIVE</span></div>' +
+        '<div class="fpanel"><i class="kn"></i><i class="kn"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i></div></div><i class="leg l1"></i><i class="leg l2"></i></div></div>' +
+      '<div class="info"><div class="kicker"><i></i>Прямой эфир</div><h1>Новогодний эфир</h1>' +
+        '<div class="hchips"><span class="hchip">FROSTALGIA</span><span class="hchip hol xm">❄ до 1 января</span></div>' +
+        '<p class="hdesc">Телеканал из детства: новогодние мультики, праздничное кино и та самая реклама. Идёт с 12:00 до 05:00 по Бангкоку.</p>' +
+        '<div class="btns"><button class="btn pri hplay" data-f data-key="hero-play" data-act="tvplay:f:' + frostIdx() + '">' + I.play + 'Смотреть эфир</button></div>' + dots + '</div></section>';
+  }
+  // every few seconds the TV «switches channel»: a flash of static, then the next cartoon
+  function frostTick() {
+    var sec = document.querySelector('.frosthero'); if (!sec || sec.closest('.hpeek')) return;
+    var st = sec.querySelector('.fstatic'), list = sec.querySelectorAll('.ftoon'); if (!list.length) return;
+    if (st) { st.classList.remove('go'); void st.offsetWidth; st.classList.add('go'); }
+    setTimeout(function () {
+      frostI = (frostI + 1) % list.length;
+      for (var i = 0; i < list.length; i++) list[i].className = 'ftoon' + (i === frostI ? ' on' : '');
+    }, 180);
+  }
+  setInterval(function () { if (view.name === 'home') frostTick(); }, 3200);
+
+  function kickerOf(hero) {
+    if (hero && hero.frost) return 'Новогодний эфир'; return resume(hero).active ? 'Продолжить просмотр' : (watched(hero) ? 'Уже смотрела' : (isWant(hero) ? 'Хочу посмотреть' : 'Новое')); }
   function setKicker(f) { var k = document.querySelector('.hkick'); if (k && f) k.textContent = kickerOf(f); }
   // Halloween films in the top panel get pumpkins popping out, Christmas ones a mailbox and snowflakes
   // a branch that grows along its own length: the picture is revealed by a thick line drawn from the root to the tip of the curl
@@ -635,6 +670,7 @@
     return '';
   }
   function heroHtml(hero, idx, n) {
+    if (hero.frost) return frostHeroHtml(idx, n);
     var hr = resume(hero);
     var kicker = kickerOf(hero);
     var bdUrl = pickBd(hero);
@@ -691,6 +727,7 @@
   function rotateHero() {
     if (view.name !== 'home' || full >= 0 || heroList.length < 2) return;
     if (heroCont && heroList[heroIdx] === heroCont.id) return; // «Продолжить» stays until you choose
+    if (heroList[heroIdx] === FROST_ID) return; // the New Year TV stays until you swipe
     var a = document.activeElement;
     if (a && a.closest && a.closest('.hero')) return;
     var sec = document.querySelector('section.hero');
@@ -852,6 +889,7 @@
       pool = (heroCont ? [heroCont] : []).concat(rest).slice(0, 12);
     }
     var ids = pool.map(function (f) { return f.id; });
+    if (frostIdx() >= 0) ids = [FROST_ID].concat(ids).slice(0, 12);
     if (ids.join('|') !== heroList.join('|')) { heroList = ids; heroIdx = 0; }
     if (heroIdx >= heroList.length) heroIdx = 0;
     var hero = byId(heroList[heroIdx]) || pool[0];
@@ -1188,7 +1226,7 @@
     { id: 'stslove', name: 'СТС Love', rt: '32dc45cf878497abe1c9695e228f039b' },
     { id: 'subbota', name: 'Суббота!', rt: '310744c10a5809da38aa445c952976da' },
     // FROSTALGIA: a Christmas channel of old cartoons for one week, from VK Video Live (opens abroad without VPN)
-    { id: 'frost', name: 'FROSTALGIA ❄', rt: 'vk:frostalgia', url: 'https://live.vkvideo.ru/frostalgia', tg: 'https://t.me/+_t0yQj6-vDI1Y2Ey', until: '2026-12-14' }
+    { id: 'frost', name: 'FROSTALGIA ❄', rt: 'vk:frostalgia', url: 'https://live.vkvideo.ru/frostalgia', tg: 'https://t.me/+_t0yQj6-vDI1Y2Ey', until: '2027-01-02' }
   ];
   function tvOn(c) { return !c.until || new Date().toISOString().slice(0, 10) < c.until; }
   function frostIdx() { for (var i = 0; i < TV_FREE.length; i++) if (TV_FREE[i].id === 'frost' && tvOn(TV_FREE[i])) return i; return -1; }

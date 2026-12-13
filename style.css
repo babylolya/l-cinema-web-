@@ -1936,3 +1936,57 @@ html.web .ltx { width: calc(50% - 7px); }
 .xmlive:focus, html.mac .xmlive:hover { outline: none; box-shadow: 0 0 0 3px #fff; }
 html.web .xmlive { padding: 9px 13px; font-size: 14px; }
 html.web .xmlive:focus { box-shadow: none; }
+
+/* ---------- FROSTALGIA: the New Year live channel as an old TV in the top panel ---------- */
+.frosthero .bg { overflow: hidden; background: radial-gradient(ellipse at 72% 40%, #5a1424 0%, #2a0c1c 45%, #12081c 100%); }
+.frosthero .fsnow { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: .55;
+  background-image: radial-gradient(circle, rgba(255,255,255,.9) 1px, transparent 1.6px), radial-gradient(circle, rgba(255,255,255,.6) 1px, transparent 1.4px);
+  background-size: 90px 90px, 140px 140px; background-position: 0 0, 40px 60px; -webkit-animation: fsnow 18s linear infinite; animation: fsnow 18s linear infinite; }
+@-webkit-keyframes fsnow { to { background-position: 0 360px, 40px 480px; } } @keyframes fsnow { to { background-position: 0 360px, 40px 480px; } }
+.frosthero .info { max-width: 52%; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.frosthero .shade { display: none; }
+html .frosthero .bg { position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto; }
+.frosthero .hdesc { -webkit-line-clamp: 3; }
+.crt { position: absolute; right: 7%; top: 50%; width: 330px; height: 250px; margin-top: -100px; }
+.crt .ant { position: absolute; bottom: 100%; left: 50%; width: 3px; height: 62px; background: linear-gradient(#ddd, #777); border-radius: 2px; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; }
+.crt .ant:after { content: ''; position: absolute; top: -5px; left: -3px; width: 9px; height: 9px; border-radius: 50%; background: #ccc; }
+.crt .a1 { -webkit-transform: rotate(-28deg); transform: rotate(-28deg); } .crt .a2 { -webkit-transform: rotate(24deg); transform: rotate(24deg); }
+.crt .cab { position: relative; height: 100%; border-radius: 26px; padding: 18px 92px 18px 18px;
+  background: linear-gradient(160deg, #8a5a3a 0%, #5e3a22 55%, #3e2614 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.25), inset 0 -4px 10px rgba(0,0,0,.45), 0 24px 50px rgba(0,0,0,.6), 0 0 60px rgba(255,80,110,.18); }
+.crt .scr { position: relative; height: 100%; overflow: hidden; border-radius: 22% / 18%; background: #000;
+  box-shadow: 0 0 0 6px #1d1410, 0 0 0 9px #6b4a32, inset 0 0 40px rgba(0,0,0,.9); }
+.ftoon { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; -webkit-transition: opacity .25s; transition: opacity .25s; }
+.ftoon.on { opacity: 1; }
+.ftoon .ftb { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-filter: saturate(1.25) contrast(1.08); filter: saturate(1.25) contrast(1.08); }
+.ftoon .ftl { position: absolute; left: 12%; right: 12%; bottom: 14%; max-height: 42%; width: 76%; object-fit: contain; -webkit-filter: drop-shadow(0 2px 6px rgba(0,0,0,.8)); filter: drop-shadow(0 2px 6px rgba(0,0,0,.8)); }
+.ftoon .ftn { display: none; }
+.fscan { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0px, rgba(0,0,0,.28) 1px, transparent 1px, transparent 3px); }
+.fglare { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 45%), radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
+.fstatic { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, #fff 0px, #444 1px, #bbb 2px, #222 3px, #eee 4px), linear-gradient(90deg, #888, #fff, #555); background-blend-mode: difference; }
+.fstatic.go { -webkit-animation: fstat .42s steps(5) 1; animation: fstat .42s steps(5) 1; }
+@-webkit-keyframes fstat { 0% { opacity: .95; background-position: 0 0; } 50% { opacity: .8; background-position: 0 17px; } 100% { opacity: 0; background-position: 0 41px; } }
+@keyframes fstat { 0% { opacity: .95; background-position: 0 0; } 50% { opacity: .8; background-position: 0 17px; } 100% { opacity: 0; background-position: 0 41px; } }
+.flive { position: absolute; top: 10px; left: 12px; z-index: 2; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 2px 8px; border-radius: 6px;
+  font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #fff; background: rgba(220,20,40,.85); }
+.flive i { width: 6px; height: 6px; border-radius: 50%; background: #fff; margin-right: 5px; -webkit-animation: xmlv 1.4s ease-in-out infinite; animation: xmlv 1.4s ease-in-out infinite; }
+.crt .fpanel { position: absolute; right: 16px; top: 22px; bottom: 22px; width: 60px; border-radius: 12px; background: rgba(0,0,0,.28);
+  display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: center; align-items: center; padding-top: 14px; }
+.crt .kn { width: 34px; height: 34px; border-radius: 50%; margin-bottom: 12px; background: radial-gradient(circle at 35% 30%, #eee, #888 60%, #444); box-shadow: 0 3px 6px rgba(0,0,0,.5); }
+.crt .sp { width: 40px; height: 3px; margin-top: 7px; border-radius: 2px; background: rgba(0,0,0,.45); }
+.crt .leg { position: absolute; top: 100%; width: 14px; height: 18px; background: #2e1c10; border-radius: 0 0 4px 4px; }
+.crt .l1 { left: 18%; } .crt .l2 { right: 18%; }
+/* phone: the TV on top, the text under it */
+@media (max-width: 900px) {
+html.web .frosthero .info { max-width: none; }
+html.web .frosthero .bg { position: relative; left: auto; top: auto; right: auto; bottom: auto; width: 100%; height: 0; padding-top: 70%; -webkit-flex-shrink: 0; flex-shrink: 0; }
+html.web .frosthero .crt { right: auto; left: 50%; top: 58%; width: 74%; height: 62%; margin: 0; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); }
+html.web .frosthero .crt .cab { padding: 10px 56px 10px 10px; border-radius: 18px; }
+html.web .frosthero .crt .fpanel { right: 9px; width: 38px; top: 12px; bottom: 12px; padding-top: 8px; }
+html.web .frosthero .crt .kn { width: 22px; height: 22px; margin-bottom: 8px; }
+html.web .frosthero .crt .sp { width: 26px; }
+html.web .frosthero .crt .ant { height: 40px; }
+}
