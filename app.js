@@ -620,13 +620,13 @@
   // ---------- FROSTALGIA in the top panel until 1 January: an old TV showing the cartoons' opening screens ----------
   var FROST_ID = '__frostalgia';
   var FROST_FILM = { id: FROST_ID, title: 'Новогодний эфир', frost: true };
-  var FROST_TOONS = [["Губка Боб Квадратные Штаны", "/f3f5OzzYd8m3zN47DAjKs0sbx00.jpg", "/imM7dqtVl070IIKyOqzOHmHFXqq.png"], ["Эй, Арнольд!", "/6neiLkVRYIVbbRTLhlSLtt8o5di.jpg", "/AaJ8jr3A5cu3TP6cMTFisPJ2rJF.png"], ["Ох, уж эти детки!", "/fKpfCR3l0WukHTkI6Z2ySX1if4P.jpg", "/jHnQ2RJuVM076E1MpWq8VTWwbMb.png"], ["Волшебные покровители", "/pDT10nmEBz9RYCV0chJLniLfT5D.jpg", "/e8TokAgkQrzZIbEPdskUP58ud8m.png"], ["Эд, Эдд и Эдди", "/iRbNLYmqlxbqkfCuAmHaFwZ9ocY.jpg", "/64OrUQAcLJ7cKaRg1SNox4VM02S.png"], ["Лаборатория Декстера", "/yqKI437ohJAF9EQYkPYH0PTBDEt.jpg", "/iOvLTRczrQCoHLFlcpa4nGxAITE.png"], ["Джонни Браво", "/yjmemOZIkskkY5fKRlI8VTvCESB.jpg", "/lmAc8N9C1lFBJ5RehFuJc6PxGqz.png"], ["Тотали Спайс!", "/gbmN2y9Dqm6XKEev1kd8GkGLLn.jpg", "/1MBWwB8gHl6F05DuccNQ4u2uK61.png"], ["Чип и Дейл спешат на помощь", "/2yXFFErpVFDPbiQZqvJSomR2fIM.jpg", "/gj4N6nLxEzXHlJpFUKR1IRYoHLi.png"], ["Утиные истории", "/xITlloKrbhwDsY1L8eaMMHHXCf.jpg", "/rx0din6FtPgTy5ZRAI2JuOCH283.png"], ["Суперкрошки", "/gnK2nptRXra4RnKgGqAWFSqP5aG.jpg", "/4FwWJbsxMhkFD84q6sYkwWg3lA9.png"], ["Ким Пять-с-плюсом", "/olYeeEi5aa197P0s8ETXyriP9Ih.jpg", "/3HByrE3gM2s1pbqDRKAmP2I5Pix.png"], ["Кураж – трусливый пёс", "/dugFpakDXxjDjEUloukNqAx3cjK.jpg", "/lR5PkysX8Y3GNFPj5WOkXy315fp.png"], ["Где ты, Скуби-Ду?", "/tZq2fV8nmbVcjB7jEAh9Trog0P7.jpg", "/vvj9cvWR6L4AQbcs3PnzGvnyaIe.png"]];
+  var FROST_TOONS = [["Пингвины из Мадагаскара", "https://pic.rtbcdn.ru/video/2024-12-14/9e/fe/9efeb1ae95512116261344d947e7e395.jpg"], ["Шрек мороз, зелёный нос", "https://pic.rtbcdn.ru/video/90/b7/90b73acc8442c604ad545f3f012a7f6a.jpg"], ["Новогодний Мадагаскар", "https://pic.rtbcdn.ru/video/2024-12-15/d1/33/d133c4bf1c0baaaac7c3acea9ece08ea.jpg"], ["Кунг-фу Панда", "https://pic.rtbcdn.ru/video/70/a8/70a846a8552589f108e46b84366161ab.jpg"], ["Эй, Арнольд!", "https://pic.rtbcdn.ru/video/2025-06-26/d4/dd/d4dd409ae9167d199b07099abbd395bf.jpg"], ["Что новенького, Скуби-Ду?", "https://pic.rtbcdn.ru/video/2026-11-25/72/12/7212fa7f1db92543d0ca294fc0aef513.jpg"], ["Ким Пять-с-плюсом", "https://pic.rtbcdn.ru/video/2026-11-25/a6/e7/a6e7c30265dd94b0be66cf127a5fd006.jpg"], ["Утиные истории", "https://pic.rtbcdn.ru/video/2026-11-25/bf/6d/bf6db5b429fcd54cb5d128270156e207.jpg"], ["Финес и Ферб", "https://pic.rtbcdn.ru/video/2024-12-12/32/51/325134ca655ac32d22bf57a3fc32b9d0.jpg"], ["Губка Боб", "https://pic.rtbcdn.ru/video/2026-11-30/0d/9c/0d9ce7e42a189004f50aa04ae333e69d.jpg"], ["Футурама", "https://pic.rtbcdn.ru/video/2026-10-04/1d/a6/1da68a2e763a9e608d0cac556321ae33.jpg"]];
   var frostI = 0, frostTimer = null;
   function frostHeroHtml(idx, n) {
     var lite = document.documentElement.classList.contains('lite'), w = lite ? 'w500' : 'w780';
     var scr = FROST_TOONS.map(function (t, i) {
-      return '<div class="ftoon' + (i === frostI % FROST_TOONS.length ? ' on' : '') + '"><img class="ftb" src="https://image.tmdb.org/t/p/' + w + t[1] + '" alt="" onerror="this.style.display=\'none\'">' +
-        (t[2] ? '<img class="ftl" src="https://image.tmdb.org/t/p/w300' + t[2] + '" alt="" onerror="this.style.display=\'none\'">' : '') + '<span class="ftn">' + esc(t[0]) + '</span></div>';
+      // the cartoons' own title screens (with their Russian names), whole in the screen
+      return '<div class="ftoon' + (i === frostI % FROST_TOONS.length ? ' on' : '') + '"><img class="ftb" src="' + esc(t[1]) + '" alt="" onerror="this.style.display=\'none\'"></div>';
     }).join('');
     var dots = '';
     if (n > 1) { dots = '<div class="dots">'; for (var d = 0; d < n; d++) dots += '<button class="dot' + (d === idx ? ' on' : '') + '" data-f data-key="dot-' + d + '" data-act="hero:' + d + '" aria-label="Слайд ' + (d + 1) + '"><i></i></button>'; dots += '</div>'; }
@@ -1042,7 +1042,7 @@
         if (curSeason !== null && (ep.season || 1) !== curSeason) continue;
         if (ep.season !== season) { season = ep.season; episodes += '<div class="season">Сезон ' + esc(season || 1) + '</div>'; }
         var isNext = r.active && ep.key === r.key;
-        var cls = 'ep' + (ep.watchedPart ? ' done' : '') + (isNext ? ' last' : '');
+        var cls = 'ep' + (ep.watchedPart ? ' done' : '') + (isNext ? ' last' : '') + (ep.img ? ' pic' : '');
         var dd = ep.dl || {};
         var state = ep.watchedPart ? 'просмотрена' : dd.status === 'done' ? 'скачана' : (dd.status === 'running' || dd.status === 'paused' ? '<span data-prog="' + esc(ep.key) + '">Скачивается ' + pct(dd) + '%</span>' : (ep.url ? 'онлайн' : 'нет ссылки'));
         var here = '';
@@ -1051,7 +1051,8 @@
         var prog = ep.dur > 0 && ep.pos > 0 && !ep.watchedPart ? '<div class="bar"><i style="width:' + Math.round(ep.pos / ep.dur * 100) + '%"></i></div>' : '';
         episodes += '<button class="' + cls + '" data-f data-key="ep-' + esc(ep.key) + '" data-act="play:' + esc(f.id) + ':' + esc(ep.key) + '">' +
           '<span class="n">' + (ep.watchedPart ? '✓' : esc(ep.episode || e + 1)) + '</span>' +
-          '<span class="t"><b>' + esc(ep.title || ('Серия ' + (ep.episode || e + 1))) + '</b>' + here + prog + '</span>' +
+          (ep.img ? '<span class="eth"><img src="' + esc(ep.img) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>' : '') +
+          '<span class="t">' + (ep.sub ? '<small class="esub">' + esc(ep.sub) + '</small>' : '') + '<b>' + esc(ep.title || ('Серия ' + (ep.episode || e + 1))) + '</b>' + here + prog + '</span>' +
           '<span class="s">' + state + '</span></button>';
       }
       episodes += '</div></section>';

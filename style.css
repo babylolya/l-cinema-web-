@@ -1958,7 +1958,7 @@ html .frosthero .bg { position: absolute; left: 0; top: 0; right: 0; bottom: 0; 
   box-shadow: 0 0 0 6px #1d1410, 0 0 0 9px #6b4a32, inset 0 0 40px rgba(0,0,0,.9); }
 .ftoon { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; -webkit-transition: opacity .9s; transition: opacity .9s; }
 .ftoon.on { opacity: 1; }
-.ftoon .ftb { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; -webkit-filter: saturate(1.1); filter: saturate(1.1); }
+.ftoon .ftb { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; -webkit-filter: saturate(1.1); filter: saturate(1.1); }
 .ftoon .ftl { position: absolute; left: 18%; right: 18%; bottom: 10%; max-height: 30%; width: 64%; object-fit: contain; -webkit-filter: drop-shadow(0 2px 6px rgba(0,0,0,.8)); filter: drop-shadow(0 2px 6px rgba(0,0,0,.8)); }
 .ftoon .ftn { display: none; }
 .fscan { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none;
@@ -1989,4 +1989,19 @@ html.web .frosthero .crt .fpanel { right: 9px; width: 38px; top: 12px; bottom: 1
 html.web .frosthero .crt .kn { width: 22px; height: 22px; margin-bottom: 8px; }
 html.web .frosthero .crt .sp { width: 26px; }
 html.web .frosthero .crt .ant { height: 40px; }
+}
+
+/* an episode with its own picture and a line saying which cartoon and which episode it is */
+.ep .eth { width: 112px; height: 63px; border-radius: 10px; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; margin-right: 14px; background: rgba(255,255,255,0.06); }
+.ep .eth img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ep .esub { font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--cyan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) { html.web .ep .eth { width: 84px; height: 47px; margin-right: 10px; } }
+
+.ep.pic .t b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ep.pic .esub { white-space: normal; }
+@media (max-width: 900px) {
+  html.web .ep.pic { padding-left: 10px; }
+  html.web .ep.pic .n { width: 22px; font-size: 13px; }
+  html.web .ep.pic .s { display: none; }
+  html.web .ep.pic .t b { font-size: 15px; line-height: 1.25; }
 }
