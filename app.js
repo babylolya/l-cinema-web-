@@ -1113,7 +1113,7 @@
       '<button class="btn pri" data-f data-key="botkey" data-act="botkey">Сохранить</button></div></div>';
     if (A.overlayPerm) return '<div class="storage glass" style="margin-top:18px"><div class="ph"><h2>Пульт в Telegram</h2></div>' +
       '<div class="sub">Ключ бота вставляется в L-CINEMA на телефоне. Чтобы бот мог включать фильмы, даже когда открыто другое приложение, разреши ему это:</div>' +
-      '<div class="btns" style="margin-top:10px"><button class="btn" data-f data-key="overlay" data-act="overlay">' + (A.overlayOk && A.overlayOk() ? '✓ Разрешено' : 'Разрешить включать фильмы') + '</button></div></div>';
+      '<div class="btns" style="margin-top:10px">' + (A.grid ? '<button class="btn" data-f data-key="grid" data-act="grid">📐 Сетка для настройки</button>' : '') + '<button class="btn" data-f data-key="overlay" data-act="overlay">' + (A.overlayOk && A.overlayOk() ? '✓ Разрешено' : 'Разрешить включать фильмы') + '</button></div></div>';
     return '';
   }
   function downloads() {
@@ -2622,6 +2622,7 @@
       case 'xmgrid': { var gr = document.querySelector('#main .grid'), mm = document.getElementById('main'); if (gr && mm) { mm.scrollTop += gr.getBoundingClientRect().top - 90; var c0 = gr.querySelector('[data-f]'); if (c0) focusEl(c0); } return; }
       case 'url': if (A.openUrl) A.openUrl(arg); return;
       case 'botkey': { var bk = document.getElementById('botkey'); if (A.botKey && bk) A.botKey(bk.value); return; }
+      case 'grid': if (A.grid) A.grid(); return;
       case 'overlay': if (A.overlayPerm) A.overlayPerm(); return;
       case 'mkhome': if (A.homeSettings) A.homeSettings(); return;
       case 'openhome': if (A.openHome) A.openHome(); return;
