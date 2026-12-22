@@ -129,6 +129,10 @@
       var id = f.id, l = P.local[id];
       var applyLocal = l && (!('base' in l) || !l.base || String(f.updated || '') <= String(l.base));
       if (applyLocal) ['rating', 'liked', 'status', 'watchedOn'].forEach(function (k) { if (k in l) f[k] = l[k]; });
+      // Google Drive is over: what played from it is gone; a watched one stays as a card with its mark
+      var dead = function (u) { return !u || /drive\.google\.com|drive\.usercontent/.test(u); };
+      if (f.type === 'series' && f.episodes) { f.episodes = f.episodes.filter(function (ep) { return !dead(ep.url); }); if (!f.episodes.length) f.gone = true; }
+      else if (dead(f.url)) f.gone = true;
       if (f.type === 'series' && f.episodes) f.episodes.forEach(function (ep) { putProgress(ep, id + '__' + epId(ep)); });
       else putProgress(f, id);
       var t = tm[id] || {};
@@ -139,7 +143,7 @@
       if (!f.lang && t.lang) f.lang = t.lang;
       f.last = (P.last[id] || {}).key || ''; f.lastAt = (P.last[id] || {}).t || 0;
       return f;
-    });
+    }).filter(function (f) { return !f.gone || f.status === 'watched'; });
     return {
       films: out, platform: 'web', noDownloads: true, syncedAt: P.syncedAt || '', syncing: syncing, error: lastError,
       free: 0, total: 0, hasToken: true, version: 'iPhone', screensavers: screensavers(), audiobooks: audiobooks(), music: MUSIC, ytChannels: YTCH, plays: P.plays || {}, mfav: P.mfav || {}, mpl: P.mpl || {}, collections: LIB.collections || [],
@@ -342,9 +346,24 @@
     if (ledQ.length) ledFlush();
   }
 
+  // ---------- the key of the Telegram remote goes to the projector through the repository ----------
+  async function botKey(t) {
+    t = String(t || '').trim();
+    if (!/^\d{6,12}:[A-Za-z0-9_-]{30,}$/.test(t)) return 'Это не похоже на ключ бота. Скопируй его целиком из BotFather';
+    try {
+      var g = await gh('/contents/sync/bot.json'), sha = null;
+      if (g.status === 200) sha = (await g.json()).sha;
+      var body = { message: 'Ключ пульта', content: b64(JSON.stringify({ token: t, t: nowIso() })) };
+      if (sha) body.sha = sha;
+      var r = await gh('/contents/sync/bot.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      return r.ok ? 'Ключ сохранён. Проектор подхватит его за пару минут, потом напиши боту /start' : 'Не сохранилось, попробуй ещё раз';
+    } catch (e) { return 'Нет связи, попробуй ещё раз'; }
+  }
+
   // ---------- the bridge the interface expects ----------
   var noop = function () { };
   window.Android = {
+    botKey: function (t) { botKey(t).then(function (m) { alert(m); }); },
     state: function () { return JSON.stringify(state()); },
     sync: function () { sync(); },
     download: noop, downloadAll: noop, remove: noop, installUpdate: noop,

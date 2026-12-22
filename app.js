@@ -999,9 +999,9 @@
     else if (d.done) tags += '<span class="tag ok">Скачано ' + d.done + ' из ' + d.count + '</span>';
     else if (d.failed) tags += '<span class="tag">Не скачалось</span>';
 
-    var btns = '<button class="btn pri" data-f data-key="f-play" data-act="play:' + esc(f.id) + ':' + esc(r.key) + '">' + I.play + esc(r.label) + '</button>';
+    var btns = f.gone ? '<div class="hint" style="margin:6px 0 12px">Самого фильма больше нет, только отметка, что ты его посмотрела</div>' : '<button class="btn pri" data-f data-key="f-play" data-act="play:' + esc(f.id) + ':' + esc(r.key) + '">' + I.play + esc(r.label) + '</button>';
     if (!isSeries(f) && r.active) btns += '<button class="btn" data-f data-key="f-restart" data-act="restart:' + esc(f.id) + ':' + esc(f.key) + '">Сначала</button>';
-    if (S.noDownloads || f.online) {
+    if (S.noDownloads || f.online || f.gone) {
       // the Mac plays everything straight from Drive; RUTUBE series are online only
     } else if (isSeries(f)) {
       if (d.none + d.failed > 0) btns += '<button class="btn" data-f data-key="f-dlall" data-act="dlall:' + esc(f.id) + '">' + I.down + ' Скачать все серии</button>';
@@ -1106,11 +1106,22 @@
     return h + '</div>';
   }
 
+  function botBlock() {
+    if (A.botKey) return '<div class="storage glass" style="margin-top:18px"><div class="ph"><h2>Пульт в Telegram</h2></div>' +
+      '<div class="sub">1. В Telegram открой @BotFather → /newbot, придумай имя. 2. Скопируй ключ, который он пришлёт. 3. Вставь сюда:</div>' +
+      '<div class="btns" style="margin-top:10px"><input id="botkey" type="password" autocomplete="off" placeholder="1234567890:AA…" style="flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff">' +
+      '<button class="btn pri" data-f data-key="botkey" data-act="botkey">Сохранить</button></div></div>';
+    if (A.overlayPerm) return '<div class="storage glass" style="margin-top:18px"><div class="ph"><h2>Пульт в Telegram</h2></div>' +
+      '<div class="sub">Ключ бота вставляется в L-CINEMA на телефоне. Чтобы бот мог включать фильмы, даже когда открыто другое приложение, разреши ему это:</div>' +
+      '<div class="btns" style="margin-top:10px"><button class="btn" data-f data-key="overlay" data-act="overlay">' + (A.overlayOk && A.overlayOk() ? '✓ Разрешено' : 'Разрешить включать фильмы') + '</button></div></div>';
+    return '';
+  }
   function downloads() {
     if (S.noDownloads) {
       return '<div class="topline"><h1 class="title-glow">Библиотека</h1>' + statusLine() + '</div>' +
         '<div class="storage glass"><div class="sub">Папки на Диске: ' + esc(S.scanReport || 'ещё не проверялись — нажми обновление') + '</div>' +
         '<div class="sub">Фильмы смотрятся прямо с Диска, без скачивания.</div></div>' +
+        botBlock() +
         '<div class="hint" style="margin-top:18px">Постеры и кадры: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. · L-CINEMA ' + esc(S.version || '') + '</div>';
     }
     var used = S.total - S.free;
@@ -1118,7 +1129,7 @@
     var h = '<div class="topline"><h1 class="title-glow">Загрузки</h1>' + statusLine() + '</div>' +
       '<div class="storage glass"><div class="sub">Свободно ' + gb(S.free || 0) + ' из ' + gb(S.total || 0) + '</div><div class="bar cy"><i style="width:' + usedPct + '%"></i></div>' +
       '<div class="sub">Папки на Диске: ' + esc(S.scanReport || 'ещё не проверялись — нажми обновление') + '</div>' +
-      clockNote() +
+      clockNote() + '</div>' + botBlock() + '<div>' +
       (A.homeSettings ? '<div class="btns" style="margin-top:14px"><button class="btn" data-f data-key="mk-home" data-act="mkhome">🏠 Сделать L-HOME главным экраном</button><button class="btn" data-f data-key="open-home" data-act="openhome">Открыть L-HOME</button>' + (A.androidSettings ? '<button class="btn" data-f data-key="and-set" data-act="andset">⚙ Настройки Android</button>' : '') + '</div>' : '') +
       '</div><div class="list">';
     var any = false;
@@ -1273,6 +1284,7 @@
       ready: 'Лента подключена', scanning: 'Ищу ленту рядом…', connecting: 'Подключаюсь…',
       notfound: 'Не нашла ленту. Закрой Zengge на телефоне и нажми «Подключить»',
       nobt: 'Включаю Bluetooth на проекторе…', noperm: 'Разреши проектору Bluetooth и нажми «Подключить» ещё раз',
+      away: 'Лента сейчас у телевизора, управляй ей там. Купишь новую для проектора, включи её и нажми «Подключить»',
       idle: 'Лента отдыхает, подключусь сама, как только что-то нажмёшь'
     })[L.status] || L.status;
     var h = '<div class="ctop">' + backBtn('lt-back') + statusLine() + '</div>' +
@@ -2609,6 +2621,8 @@
       case 'xmas': { var xt = document.querySelector('.xmtile'); if (xt) snowBurst(xt, function () { go({ name: 'coll', id: arg }); }); else go({ name: 'coll', id: arg }); return; }
       case 'xmgrid': { var gr = document.querySelector('#main .grid'), mm = document.getElementById('main'); if (gr && mm) { mm.scrollTop += gr.getBoundingClientRect().top - 90; var c0 = gr.querySelector('[data-f]'); if (c0) focusEl(c0); } return; }
       case 'url': if (A.openUrl) A.openUrl(arg); return;
+      case 'botkey': { var bk = document.getElementById('botkey'); if (A.botKey && bk) A.botKey(bk.value); return; }
+      case 'overlay': if (A.overlayPerm) A.overlayPerm(); return;
       case 'mkhome': if (A.homeSettings) A.homeSettings(); return;
       case 'openhome': if (A.openHome) A.openHome(); return;
       case 'andset': if (A.androidSettings) A.androidSettings(); return;
