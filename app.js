@@ -539,7 +539,6 @@
           '</div>' +
           (pics.length > 1 ? '<div class="xmdots inframe">' + pics.map(function (p, i) { return '<i class="' + (i === xmIdx ? 'on' : '') + '">❄</i>'; }).join('') + '</div>' : '') +
         '<div class="xmhbot">' +
-          (frostIdx() >= 0 ? '<button class="xmlive" data-f data-key="xm-live" data-act="tvplay:f:' + frostIdx() + '"><i></i>Новогодний эфир</button>' : '') +
           (cur ? '<button class="xmnow" data-f data-key="xm-now" data-act="film:' + esc(cur.f.id) + '"><span class="xmnk">Сейчас на экране</span><span class="xmnt" id="xm-nt">' + esc(cur.f.title) + '</span><span class="xmna">Открыть →</span></button>' : '<span></span>') +
         '</div>' +
       '</section>';
@@ -619,26 +618,24 @@
 
   // ---------- FROSTALGIA in the top panel until 1 January: an old TV showing the cartoons' opening screens ----------
   var FROST_ID = '__frostalgia';
-  var FROST_FILM = { id: FROST_ID, title: 'Новогодний эфир', frost: true };
+  var FROST_FILM = { id: FROST_ID, title: 'Новогодняя подборка', frost: true };
+  function xmasOn() { var d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 8); }
   var FROST_TOONS = [["Аладдин", "https://image.tmdb.org/t/p/w780/jPyKuRjloYkjVWNPtXCrYxtg3Bu.jpg"], ["Чёрный Плащ", "https://image.tmdb.org/t/p/w780/vSCWvz9jIZnIkGUG23NUrsCtYmb.jpg"], ["Ким Пять-с-плюсом", "https://image.tmdb.org/t/p/w780/pNwdaiHHHsYyiCFnUj3rAlI93Px.jpg"], ["Чип и Дейл спешат на помощь", "https://image.tmdb.org/t/p/w780/jHJ0yLgoMIMwjM6kvL5ckJCubbG.jpg"], ["Утиные истории", "https://image.tmdb.org/t/p/w780/5vvzoGb4sclnBV3EL0eGREZQsX6.jpg"], ["Гуфи и его команда", "https://image.tmdb.org/t/p/w780/3ziQwpSjwBcgUpK0ibc6ZCnmJFm.jpg"], ["Тимон и Пумба", "https://image.tmdb.org/t/p/w780/3hHr74E0nur3qxC4ixtWZ1LXkn4.jpg"], ["Чудеса на виражах", "https://image.tmdb.org/t/p/w780/f09SsTz601arozDN0aibMG9Zc96.jpg"], ["Мишки Гамми", "https://image.tmdb.org/t/p/w780/uty6JKmvPNeJnBsx53SA8Qxrw8e.jpg"], ["Переменка", "https://image.tmdb.org/t/p/w780/wPC09RKI173MIb1SIsgO4c9NGaE.jpg"]];
   var frostI = 0, frostTimer = null;
   function frostHeroHtml(idx, n) {
-    var lite = document.documentElement.classList.contains('lite'), w = lite ? 'w500' : 'w780';
-    var scr = FROST_TOONS.map(function (t, i) {
-      // the cartoons' own title screens (with their Russian names), whole in the screen
-      // the cartoon's title screen shown whole (a soft blurred copy fills the rest of the round screen) with its Russian name
-      return '<div class="ftoon' + (i === frostI % FROST_TOONS.length ? ' on' : '') + '"><img class="ftbg" src="' + esc(t[1]) + '" alt=""><img class="ftb" src="' + esc(t[1]) + '" alt="" onerror="this.style.display=\'none\'"><span class="ftn">' + esc(t[0]) + '</span></div>';
-    }).join('');
+    var xc = (S.collections || []).filter(function (c) { return c.theme === 'christmas'; })[0];
+    var list = xc ? collFilms(xc) : [], lite = document.documentElement.classList.contains('lite');
+    var pics = list.filter(function (f) { return f.poster; }).slice(0, lite ? 5 : 8);
     var dots = '';
     if (n > 1) { dots = '<div class="dots">'; for (var d = 0; d < n; d++) dots += '<button class="dot' + (d === idx ? ' on' : '') + '" data-f data-key="dot-' + d + '" data-act="hero:' + d + '" aria-label="Слайд ' + (d + 1) + '"><i></i></button>'; dots += '</div>'; }
-    return '<section class="hero glass has-bd frosthero" data-hero="' + FROST_ID + '">' +
-      '<div class="bg"><div class="fsnow"></div><div class="crt"><i class="ant a1"></i><i class="ant a2"></i><div class="cab"><div class="scr">' + scr +
-        '<div class="fstatic"></div><div class="fscan"></div><div class="fglare"></div><span class="flive"><i></i>LIVE</span></div>' +
-        '<div class="fpanel"><i class="kn"></i><i class="kn"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i></div></div><i class="leg l1"></i><i class="leg l2"></i></div></div>' +
-      '<div class="info"><div class="kicker"><i></i>Прямой эфир</div><h1>Новогодний эфир</h1>' +
-        '<div class="hchips"><span class="hchip">FROSTALGIA</span><span class="hchip hol xm">❄ до 1 января</span></div>' +
-        '<p class="hdesc">Телеканал из детства: новогодние мультики, праздничное кино и та самая реклама. Идёт с 12:00 до 05:00 по Бангкоку.</p>' +
-        '<div class="btns"><button class="btn pri hplay" data-f data-key="hero-play" data-act="tvplay:f:' + frostIdx() + '">' + I.play + 'Смотреть эфир</button></div>' + dots + '</div></section>';
+    var bd = list.filter(function (f) { return f.backdrop; })[0];
+    return '<section class="hero glass has-bd" data-hero="' + FROST_ID + '">' +
+      '<div class="bg">' + (bd ? '<img class="bd" src="' + esc(bd.backdrop) + '" alt="" style="filter:brightness(.55) saturate(1.2)">' : '') +
+        '<div style="position:absolute;right:4%;top:12%;bottom:12%;display:flex;gap:1.2vw;align-items:center">' + pics.map(function (f, i) { return '<img src="' + esc(f.poster) + '" alt="" onerror="this.style.display=\'none\'" style="height:' + (i % 2 ? 78 : 92) + '%;aspect-ratio:2/3;object-fit:cover;border-radius:14px;box-shadow:0 10px 30px #0008;transform:rotate(' + ((i % 3) - 1) * 3 + 'deg)">'; }).join('') + '</div></div>' +
+      '<div class="info"><div class="kicker"><i></i>Новый год</div><h1>Новогодняя подборка</h1>' +
+        '<div class="hchips"><span class="hchip">' + list.length + ' ' + plural(list.length, 'фильм', 'фильма', 'фильмов') + ' и сериалов</span><span class="hchip hol xm">❄ до Рождества</span></div>' +
+        '<p class="hdesc">Новогодние серии любимых сериалов, мультики, Голубой Ургант и рождественское кино. Всё праздничное в одном месте.</p>' +
+        '<div class="btns"><button class="btn pri hplay" data-f data-key="hero-play" data-act="coll:' + esc(xc ? xc.id : 'christmas') + '">' + I.play + 'Открыть подборку</button></div>' + dots + '</div></section>';
   }
   // every few seconds the TV «switches channel»: a flash of static, then the next cartoon
   function frostTick() {
@@ -653,7 +650,7 @@
   setInterval(function () { if (view.name === 'home') frostTick(); }, 9000);
 
   function kickerOf(hero) {
-    if (hero && hero.frost) return 'Новогодний эфир'; return resume(hero).active ? 'Продолжить просмотр' : (watched(hero) ? 'Уже смотрела' : (isWant(hero) ? 'Хочу посмотреть' : 'Новое')); }
+    if (hero && hero.frost) return 'Новогоднее'; return resume(hero).active ? 'Продолжить просмотр' : (watched(hero) ? 'Уже смотрела' : (isWant(hero) ? 'Хочу посмотреть' : 'Новое')); }
   function setKicker(f) { var k = document.querySelector('.hkick'); if (k && f) k.textContent = kickerOf(f); }
   // Halloween films in the top panel get pumpkins popping out, Christmas ones a mailbox and snowflakes
   // a branch that grows along its own length: the picture is revealed by a thick line drawn from the root to the tip of the curl
@@ -893,13 +890,13 @@
       pool = (heroCont ? [heroCont] : []).concat(rest).slice(0, 12);
     }
     // until 1 January the top panel is all New Year: the live channel first, then only the Christmas collection
-    if (frostIdx() >= 0) {
+    if (xmasOn()) {
       var xc = (S.collections || []).filter(function (c) { return c.theme === 'christmas'; })[0];
       var xl = xc ? shuf(collFilms(xc).filter(pics)) : [];
       if (xl.length) pool = xl.slice(0, 11);
     }
     var ids = pool.map(function (f) { return f.id; });
-    if (frostIdx() >= 0) ids = [FROST_ID].concat(ids).slice(0, 12);
+    if (xmasOn()) ids = [FROST_ID].concat(ids).slice(0, 12);
     if (ids.join('|') !== heroList.join('|')) { heroList = ids; heroIdx = 0; }
     if (heroIdx >= heroList.length) heroIdx = 0;
     var hero = byId(heroList[heroIdx]) || pool[0];
@@ -1248,7 +1245,7 @@
     { id: 'stslove', name: 'СТС Love', rt: '32dc45cf878497abe1c9695e228f039b' },
     { id: 'subbota', name: 'Суббота!', rt: '310744c10a5809da38aa445c952976da' },
     // FROSTALGIA: a Christmas channel of old cartoons for one week, from VK Video Live (opens abroad without VPN)
-    { id: 'frost', name: 'FROSTALGIA ❄', rt: 'vk:frostalgia', url: 'https://live.vkvideo.ru/frostalgia', tg: 'https://t.me/+_t0yQj6-vDI1Y2Ey', until: '2027-01-02' }
+    { id: 'frost', name: 'FROSTALGIA ❄', rt: 'vk:frostalgia', url: 'https://live.vkvideo.ru/frostalgia', tg: 'https://t.me/+_t0yQj6-vDI1Y2Ey', until: '2026-12-01' }
   ];
   function tvOn(c) { return !c.until || new Date().toISOString().slice(0, 10) < c.until; }
   function frostIdx() { for (var i = 0; i < TV_FREE.length; i++) if (TV_FREE[i].id === 'frost' && tvOn(TV_FREE[i])) return i; return -1; }
