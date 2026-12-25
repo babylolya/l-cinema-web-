@@ -624,17 +624,17 @@
   var frostI = 0, frostTimer = null;
   function frostHeroHtml(idx, n) {
     var xc = (S.collections || []).filter(function (c) { return c.theme === 'christmas'; })[0];
-    var list = xc ? collFilms(xc) : [], lite = document.documentElement.classList.contains('lite');
-    var pics = list.filter(function (f) { return f.poster; }).slice(0, lite ? 5 : 8);
+    var list = xc ? collFilms(xc) : [];
+    // the fan shows real film posters only: the marathon's own cover carries words that would argue with the title
+    var pics = list.filter(function (f) { return f.poster && f.id !== 'xmas-marathon'; }).slice(0, 4);
     var dots = '';
     if (n > 1) { dots = '<div class="dots">'; for (var d = 0; d < n; d++) dots += '<button class="dot' + (d === idx ? ' on' : '') + '" data-f data-key="dot-' + d + '" data-act="hero:' + d + '" aria-label="Слайд ' + (d + 1) + '"><i></i></button>'; dots += '</div>'; }
-    var bd = list.filter(function (f) { return f.backdrop; })[0];
-    return '<section class="hero glass has-bd" data-hero="' + FROST_ID + '">' +
-      '<div class="bg">' + (bd ? '<img class="bd" src="' + esc(bd.backdrop) + '" alt="" style="filter:brightness(.55) saturate(1.2)">' : '') +
-        '<div style="position:absolute;right:4%;top:12%;bottom:12%;display:flex;gap:1.2vw;align-items:center">' + pics.map(function (f, i) { return '<img src="' + esc(f.poster) + '" alt="" onerror="this.style.display=\'none\'" style="height:' + (i % 2 ? 78 : 92) + '%;aspect-ratio:2/3;object-fit:cover;border-radius:14px;box-shadow:0 10px 30px #0008;transform:rotate(' + ((i % 3) - 1) * 3 + 'deg)">'; }).join('') + '</div></div>' +
-      '<div class="info"><div class="kicker"><i></i>Новый год</div><h1>Новогодняя подборка</h1>' +
-        '<div class="hchips"><span class="hchip">' + list.length + ' ' + plural(list.length, 'фильм', 'фильма', 'фильмов') + ' и сериалов</span><span class="hchip hol xm">❄ до Рождества</span></div>' +
-        '<p class="hdesc">Новогодние серии любимых сериалов, мультики, Голубой Ургант и рождественское кино. Всё праздничное в одном месте.</p>' +
+    var fan = pics.map(function (f, i) { return '<img class="xf xf' + i + '" src="' + esc(f.poster) + '" alt="" onerror="this.style.display=\'none\'">'; }).join('');
+    return '<section class="hero glass xmh" data-hero="' + FROST_ID + '">' +
+      '<div class="bg"><i class="xbok"></i><div class="xfan">' + fan + '</div></div>' +
+      '<div class="info"><div class="kicker"><i></i>Новый год</div><h1>Новогодняя<br>подборка</h1>' +
+        '<div class="hchips"><span class="hchip">' + list.length + ' ' + plural(list.length, 'фильм', 'фильма', 'фильмов') + ' и марафон</span><span class="hchip hol xm">❄ до 8 января</span></div>' +
+        '<p class="hdesc">Новогодний марафон на целый день и рождественское кино.</p>' +
         '<div class="btns"><button class="btn pri hplay" data-f data-key="hero-play" data-act="coll:' + esc(xc ? xc.id : 'christmas') + '">' + I.play + 'Открыть подборку</button></div>' + dots + '</div></section>';
   }
   // every few seconds the TV «switches channel»: a flash of static, then the next cartoon
