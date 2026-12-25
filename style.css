@@ -2027,3 +2027,43 @@ html.lite .wrtile b { -webkit-text-fill-color: #fff; background: none; }
 .ftoon .ftb { position: relative; z-index: 1; object-fit: contain !important; }
 .ftoon .ftn { display: block; position: absolute; z-index: 2; left: 50%; bottom: 9%; -webkit-transform: translateX(-50%); transform: translateX(-50%); padding: 3px 10px; border-radius: 8px; white-space: nowrap;
   font-size: 12px; font-weight: 800; color: #fff; background: rgba(10,6,20,0.62); }
+
+/* ======================================================================
+   Liquid glass (iOS 26 look): light translucent surfaces with a bright
+   top edge, a soft inner glow and a white focus ring. No new blurs are
+   added, so the projector does not get slower; on "lite" the same look
+   is drawn with plain fills.
+   ====================================================================== */
+:root {
+  --lg-fill: linear-gradient(150deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 42%, rgba(255,255,255,0.03) 60%, rgba(255,255,255,0.10) 100%);
+  --lg-edge: rgba(255,255,255,0.24);
+  --lg-shine: inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(255,255,255,0.08), inset 0 0 22px rgba(255,255,255,0.05);
+  --lg-drop: 0 18px 44px rgba(0,0,0,0.34);
+  --lg-ring: 0 0 0 2px rgba(255,255,255,0.92), 0 0 22px rgba(255,255,255,0.38), 0 14px 36px rgba(0,0,0,0.45);
+}
+.glass {
+  background: var(--lg-fill), rgba(30,24,44,0.28);
+  border: 1px solid var(--lg-edge);
+  box-shadow: var(--lg-shine), var(--lg-drop);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+}
+.nav { border-radius: 34px; }
+.ni { border-radius: 20px; transition: background .2s ease, transform .2s cubic-bezier(.2,.9,.3,1.2), box-shadow .2s ease; }
+.ni.on { background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(236,230,246,0.88)); color: #15101E;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 18px rgba(0,0,0,0.35), 0 0 22px rgba(255,255,255,0.25); }
+/* remote focus: a white glass ring instead of the neon outline */
+[data-f]:focus { outline: none; box-shadow: var(--lg-ring); }
+.card:focus .poster, .tile:focus .thumb { outline: none; box-shadow: var(--lg-ring); }
+.ni:focus { transform: scale(1.08); }
+.btn { background: var(--lg-fill), rgba(255,255,255,0.06); border: 1px solid var(--lg-edge);
+  box-shadow: var(--lg-shine), 0 8px 22px rgba(0,0,0,0.28); }
+.btn.pri { background: linear-gradient(180deg, rgba(255,255,255,0.30), rgba(255,255,255,0) 55%), linear-gradient(135deg, rgba(255,95,219,0.92), rgba(170,80,255,0.92));
+  color: #fff; border: 1px solid rgba(255,255,255,0.34); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 10px 28px rgba(200,70,255,0.40); }
+.btn:focus, .btn.pri:focus { transform: scale(1.05); box-shadow: var(--lg-ring); }
+.chip { background: var(--lg-fill), rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.30); }
+.hero { border-radius: 34px; }
+.hero.glass { box-shadow: var(--lg-shine), 0 24px 60px rgba(0,0,0,0.42); }
+.poster, .thumb { border-radius: 20px; }
+html.lite .glass { background: linear-gradient(150deg, rgba(70,60,92,0.95), rgba(34,28,48,0.95) 50%, rgba(46,38,64,0.95)); }
+html.lite .btn { background: linear-gradient(150deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08)); }
