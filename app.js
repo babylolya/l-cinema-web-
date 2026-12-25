@@ -92,6 +92,8 @@
   function eps(f) { return isSeries(f) ? f.episodes : []; }
   /** One shelf per film: cartoons live only in «Мультфильмы», everything else only in its main genre. */
   function genresOf(f) {
+    // shows (YouTube episodes she sends to the bot as «ТВ-шоу») have their own shelf, apart from series
+    if ((f.genres || []).indexOf('Шоу') >= 0) return ['Шоу'];
     if (isSeries(f)) return ['Сериалы'];
     var g = f.genres || [];
     if (!g.length) return [];
@@ -331,7 +333,7 @@
 
   function allGenres(withEmpty) {
     var seen = {}, out = [];
-    if (withEmpty) { seen['Сериалы'] = 1; out.push('Сериалы'); }
+    if (withEmpty) { seen['Сериалы'] = 1; out.push('Сериалы'); seen['Шоу'] = 1; out.push('Шоу'); }
     for (var i = 0; i < S.films.length; i++) {
       var g = genresOf(S.films[i]);
       for (var j = 0; j < g.length; j++) if (!seen[g[j]]) { seen[g[j]] = 1; out.push(g[j]); }
