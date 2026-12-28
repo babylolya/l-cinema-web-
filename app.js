@@ -2850,6 +2850,18 @@
       render(where === 'tv' ? null : 'nav-' + where, false);
     },
     // buttons of a Bluetooth speaker / headphones (from Android)
+    /** music from the bot: «all», «shuffle», «fav», «t:<uid>», «art:<name>»; answers what plays now */
+    botMusic: function (c) {
+      var l = muTracks(); if (!l.length) return 'нет музыки';
+      var i = 0;
+      if (c === 'shuffle') { l = l.slice(); for (var k = l.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var x = l[k]; l[k] = l[j]; l[j] = x; } }
+      else if (c === 'fav') { l = muFavList(); if (!l.length) return 'нет избранных'; }
+      else if (c.indexOf('t:') === 0) { var u = c.slice(2); i = Math.max(0, l.map(function (t) { return t.uid; }).indexOf(u)); }
+      else if (c.indexOf('art:') === 0) { l = muByArtist(c.slice(4)); if (!l.length) return 'нет такого'; }
+      muStart(l, i);
+      var t = muNow(); return t ? (t.artist ? t.artist + ' — ' : '') + t.title : '';
+    },
+    muNowText: function () { var t = muNow(); return t ? (MU && MU.paused ? '⏸ ' : '') + (t.artist ? t.artist + ' — ' : '') + t.title : ''; },
     media: function (c) {
       var book = AU && !AU.paused && !(MU && !MU.paused) || (AU && AU.src && !(MU && muNow()));
       if (book) {
